@@ -2,15 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "gilbertmuhire.vercel.app" }],
-      "destination": "https://gilbertmuhire.zebracode.app/:path*",
+      "destination": "https://gilbertmuhire.zebracode.app/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "gilbertmuhire-gboy21s-projects.vercel.app" }],
-      "destination": "https://gilbertmuhire.zebracode.app/:path*",
+      "destination": "https://gilbertmuhire.zebracode.app/$1",
       "permanent": true
     }
   ]
