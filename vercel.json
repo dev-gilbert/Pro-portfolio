@@ -6,6 +6,12 @@
       "has": [{ "type": "host", "value": "gilbertmuhire.vercel.app" }],
       "destination": "https://gilbertmuhire.zebracode.app/:path*",
       "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "gilbertmuhire-gboy21s-projects.vercel.app" }],
+      "destination": "https://gilbertmuhire.zebracode.app/:path*",
+      "permanent": true
     }
   ]
 }
