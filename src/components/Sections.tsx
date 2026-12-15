@@ -1,7 +1,7 @@
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Plus } from "lucide-react";
 import Reveal from "./Reveal";
-import { certifications, education, experience, faq, process, projects, services, site, stack } from "../data";
+import { certifications, education, experience, faq, process, projects, services, site, stack, yearsOfExperience } from "../data";
 
 export function Services() {
   return (
@@ -132,7 +132,7 @@ export function Resume() {
       </header>
       <section>
         <h2>Profile</h2>
-        <p>Software engineer with 4+ years of hands-on experience across fintech, payments, e-commerce, ERP and POS products. I work across backend services, APIs, databases, deployment pipelines and the user experience that ties everything together.</p>
+        <p>Software engineer with {yearsOfExperience()}+ years of hands-on experience across fintech, payments, e-commerce, ERP and POS products. I work across backend services, APIs, databases, deployment pipelines and the user experience that ties everything together.</p>
       </section>
       <section>
         <h2>Experience</h2>
