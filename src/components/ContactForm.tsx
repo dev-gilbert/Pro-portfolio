@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Loader2 } from "lucide-react";
 
-const EMAIL = "muhiregilbert27@gmail.com";
+import { site } from "../data";
+
+const EMAIL = site.email;
 const KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -15,6 +17,7 @@ export default function ContactForm() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") || "").trim(), email = String(f.get("email") || "").trim(), message = String(f.get("message") || "").trim();
+    if (f.get("botcheck")) { setStatus("sent"); return; } // honeypot: bots fill hidden fields
     const errs: Record<string, string> = {};
     if (name.length < 2) errs.name = "Tell me your name";
     if (!/^\S+@\S+\.\S+$/.test(email)) errs.email = "Enter a valid email";
@@ -41,7 +44,7 @@ export default function ContactForm() {
     <div className="cform-wrap">
       <AnimatePresence mode="wait">
         {status === "sent" ? (
-          <motion.div key="ok" className="cform-ok" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+          <motion.div key="ok" className="cform-ok" role="status" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
             <svg viewBox="0 0 52 52" width="64" height="64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <motion.circle cx="26" cy="26" r="23" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7 }} />
               <motion.path d="M15 27l8 8 14-16" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 0.5 }} />
@@ -53,15 +56,18 @@ export default function ContactForm() {
           <motion.form key="form" className="cform" onSubmit={submit} noValidate animate={shake ? { x: [0, -8, 8, -6, 6, 0] } : {}} transition={{ duration: 0.4 }} exit={{ opacity: 0 }}>
             {(["name", "email", "message"] as const).map((n) => (
               <label key={n} className={errors[n] ? "has-error" : ""}>
-                {n === "message" ? <textarea name={n} rows={3} placeholder=" " /> : <input name={n} type={n === "email" ? "email" : "text"} placeholder=" " autoComplete={n} />}
+                {n === "message"
+                  ? <textarea name={n} rows={3} placeholder=" " required aria-invalid={!!errors[n]} aria-describedby={errors[n] ? "err-" + n : undefined} />
+                  : <input name={n} type={n === "email" ? "email" : "text"} placeholder=" " autoComplete={n} required aria-invalid={!!errors[n]} aria-describedby={errors[n] ? "err-" + n : undefined} />}
                 <span>{n.toUpperCase()}</span>
-                <AnimatePresence>{errors[n] && <motion.em initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{errors[n]}</motion.em>}</AnimatePresence>
+                <AnimatePresence>{errors[n] && <motion.em id={"err-" + n} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{errors[n]}</motion.em>}</AnimatePresence>
               </label>
             ))}
+            <input type="checkbox" name="botcheck" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <motion.button type="submit" disabled={status === "sending"} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
               {status === "sending" ? <><Loader2 size={16} className="spin" /> SENDING</> : <>SEND MESSAGE <ArrowUpRight size={16} /></>}
             </motion.button>
-            {status === "error" && <p className="cform-err">Something went wrong. Please email me directly at {EMAIL}.</p>}
+            {status === "error" && <p className="cform-err" role="alert">Something went wrong. Please email me directly at {EMAIL}.</p>}
           </motion.form>
         )}
       </AnimatePresence>

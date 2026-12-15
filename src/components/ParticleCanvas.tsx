@@ -19,9 +19,12 @@ function palette() {
  */
 export default function ParticleCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion();
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
+    // Treat data-saver connections like reduced motion: draw one static frame, no animation loop.
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const reduced = !!prefersReduced || saveData;
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -162,7 +165,7 @@ export default function ParticleCanvas() {
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [reduced]);
+  }, [prefersReduced]);
 
   return <canvas ref={ref} className="particle-canvas" aria-hidden="true" />;
 }

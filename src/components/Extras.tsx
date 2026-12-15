@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { ArrowUp } from "lucide-react";
 
 export function skipIntro() {
   try {
@@ -79,4 +80,22 @@ export function Counter({ to, suffix = "", label }: { to: number; suffix?: strin
     return () => c.stop();
   }, [inView, to]);
   return <div ref={ref} className="stat"><strong>{v}{suffix}</strong><span>{label}</span></div>;
+}
+
+/** Floating button that appears after the first screen and scrolls to the top. */
+export function BackToTop() {
+  const { scrollY } = useScroll();
+  const [show, setShow] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => setShow(y > window.innerHeight * 1.2));
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.a href="#home" className="to-top" aria-label="Back to top"
+          initial={{ opacity: 0, scale: 0.6, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.6, y: 20 }}
+          whileHover={{ y: -3 }}>
+          <ArrowUp size={18} />
+        </motion.a>
+      )}
+    </AnimatePresence>
+  );
 }
