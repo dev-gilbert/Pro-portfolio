@@ -106,6 +106,11 @@ async function shoot(browser, site, dir) {
     manifest.video = "tour.mp4";
   }
   rmSync(vdir, { recursive: true, force: true });
+
+  // Smaller copies for cards and gallery tiles (the full size is kept for the lightbox).
+  const small = (file, width) => execFileSync("ffmpeg", ["-y", "-v", "error", "-i", join(dir, file), "-vf", `scale=${width}:-2`, "-q:v", "4", join(dir, file.replace(".jpg", `-${width}.jpg`))]);
+  for (const s of manifest.shots) small(s.file, 800);
+  small("mobile.jpg", 420);
   return manifest;
 }
 

@@ -31,10 +31,10 @@ export default function Hills() {
     let w = 0, h = 0, raf = 0, visible = true, t = 0, last = performance.now();
     const mouse = { x: -9999, y: -9999, sx: -9999, sy: -9999, active: 0 };
 
-    const resize = () => {
+    const resize = (size?: { width: number; height: number }) => {
       const dpr = isLowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-      const r = canvas.getBoundingClientRect();
-      w = r.width; h = r.height;
+      if (!size) return;
+      w = size.width; h = size.height;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (reduced) draw();
@@ -92,7 +92,8 @@ export default function Hills() {
 
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); else cancelAnimationFrame(raf); });
     io.observe(canvas);
-    const ro = new ResizeObserver(resize);
+    // ResizeObserver reports the size after layout, so reading it never forces a reflow.
+    const ro = new ResizeObserver(([e]) => resize(e.contentRect));
     ro.observe(canvas);
     const vis = () => { if (!document.hidden && visible) start(); };
     const theme = new MutationObserver(() => { if (reduced) draw(); });
@@ -100,8 +101,7 @@ export default function Hills() {
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", vis);
-    resize();
-    if (reduced) draw(); else start();
+    if (!reduced) start();
     return () => {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); theme.disconnect();
       window.removeEventListener("pointermove", move);

@@ -120,14 +120,19 @@ const projectFromUrl = () => {
   const i = projects.findIndex((p) => p.slug === slug);
   return i >= 0 ? i : null;
 };
-const setProjectUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/work/${slug}` : "/", { cs: !!slug }, mode);
+// The cs/note flag means "this entry was pushed by the app, so Back returns to the home page".
+// A replace keeps the current entry's flag: a page opened straight from a link has none, so closing it
+// must not call history.back() (that would leave the site).
+const setProjectUrl = (slug: string | null, mode: "push" | "replace") =>
+  pushPath(slug ? `/work/${slug}` : "/", { cs: !!slug && (mode === "push" || !!history.state?.cs) }, mode);
 
 const noteFromUrl = () => {
   const slug = slugFromUrl("notes", "note");
   const i = notes.findIndex((n) => n.slug === slug);
   return i >= 0 ? i : null;
 };
-const setNoteUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug }, mode);
+const setNoteUrl = (slug: string | null, mode: "push" | "replace") =>
+  pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug && (mode === "push" || !!history.state?.note) }, mode);
 
 const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
@@ -342,7 +347,7 @@ function Portfolio() {
                     <p className="project-description">{project.description}</p>
                     <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                   </div>
-                  <motion.div layoutId={"art-" + project.slug} className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
+                  <motion.div className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
                 </a></Tilt>
               </Reveal>
             ))}

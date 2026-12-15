@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
 import type { Note } from "../notes";
-import { site } from "../data";
+import { HOME_TITLE, site } from "../data";
 import { useCopy } from "./Toast";
 import { lookAt } from "./Eyes";
 
@@ -40,11 +40,10 @@ export default function NoteView({ note, next, onClose, onNext }: { note: Note; 
   }, [onClose]);
 
   useEffect(() => {
-    const prev = document.title;
     document.title = `${note.title} · ${site.name}`;
     root.current?.scrollTo({ top: 0 });
     const t = window.setTimeout(() => lookAt(document.getElementById("note-title")), 800);
-    return () => { document.title = prev; window.clearTimeout(t); };
+    return () => { document.title = HOME_TITLE; window.clearTimeout(t); };
   }, [note]);
 
   const fade = (d: number) => ({ initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.4 + d, duration: 0.7, ease } });

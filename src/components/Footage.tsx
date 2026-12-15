@@ -5,6 +5,9 @@ import type { Project } from "../data";
 
 type Media = NonNullable<Project["media"]>;
 
+/** Resized copies made by the capture workflow: name-800.jpg (desktop shots), mobile-420.jpg. */
+const small = (file: string) => file.replace(/\.jpg$/, file.startsWith("mobile") ? "-420.jpg" : "-800.jpg");
+
 function Bar({ domain }: { domain: string }) {
   return <div className="shot-bar" aria-hidden="true"><i /><i /><i /><span>{domain}</span></div>;
 }
@@ -14,7 +17,8 @@ export function ShotCard({ media, name }: { media: Media; name: string }) {
   return (
     <div className="shot-frame shot-card">
       <Bar domain={media.domain} />
-      <img src={media.dir + media.poster} alt={`${name} home page`} loading="lazy" decoding="async" width={1440} height={900} />
+      <img src={media.dir + small(media.poster)} srcSet={`${media.dir + small(media.poster)} 800w, ${media.dir + media.poster} 1440w`}
+        sizes="(max-width: 640px) 90vw, 560px" alt={`${name} home page`} loading="lazy" decoding="async" width={800} height={500} />
     </div>
   );
 }
@@ -37,7 +41,8 @@ export function ShotVideo({ media, name }: { media: Media; name: string }) {
 /** Grid of real screenshots plus the mobile view, with a click-to-zoom lightbox. */
 export function ShotGallery({ media, name }: { media: Media; name: string }) {
   const [zoom, setZoom] = useState<number | null>(null);
-  const all = [...media.shots.map((s) => ({ ...s, src: media.dir + s.file })), { file: media.mobile, label: "Mobile", src: media.dir + media.mobile }];
+  const all = [...media.shots.map((s) => ({ ...s, src: media.dir + s.file, thumb: media.dir + small(s.file) })),
+    { file: media.mobile, label: "Mobile", src: media.dir + media.mobile, thumb: media.dir + small(media.mobile) }];
 
   useEffect(() => {
     if (zoom === null) return;
@@ -58,7 +63,7 @@ export function ShotGallery({ media, name }: { media: Media; name: string }) {
         {all.map((s, i) => (
           <button key={s.file} type="button" className={"shot-tile" + (s.label === "Mobile" ? " is-mobile" : "")} onClick={() => setZoom(i)} data-cursor="ZOOM"
             aria-label={`Enlarge screenshot: ${s.label}`}>
-            <img src={s.src} alt={`${name}: ${s.label}`} loading="lazy" decoding="async" />
+            <img src={s.thumb} alt={`${name}: ${s.label}`} loading="lazy" decoding="async" width={800} height={500} />
             <span>{String(i + 1).padStart(2, "0")} — {s.label}</span>
           </button>
         ))}

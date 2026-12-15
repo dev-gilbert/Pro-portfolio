@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
 import type { Project } from "../data";
-import { site } from "../data";
+import { HOME_TITLE, site } from "../data";
 import { useCopy } from "./Toast";
 import { lookAt } from "./Eyes";
 import { ShotGallery } from "./Footage";
@@ -55,10 +55,9 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
 
   // Per-project tab title and scroll reset when switching projects.
   useEffect(() => {
-    const prev = document.title;
     document.title = `${project.name} — Case study · ${site.name}`;
     root.current?.scrollTo({ top: 0 });
-    return () => { document.title = prev; };
+    return () => { document.title = HOME_TITLE; };
   }, [project]);
 
   // Where the overlay grows from on open (measured once) and shrinks back to on close (measured each render).
@@ -92,7 +91,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
           <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year}</b></div>
           <div><small>STACK</small><b>{project.tags.join(" · ")}</b></div>
         </motion.div>
-        <motion.div layoutId={"art-" + project.slug} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
+        <motion.div {...fade(0.2)} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
         <motion.div className="case-grid" {...fade(0.3)}>
           <div><small>01 — THE PROBLEM</small><p>{project.problem}</p></div>
           <div><small>02 — THE APPROACH</small><p>{project.approach}</p></div>
