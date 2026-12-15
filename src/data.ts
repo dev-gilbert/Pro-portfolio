@@ -17,6 +17,8 @@ export const site = {
   /** Experience is counted in calendar years from here: 2026 → 4+, 2027 → 5+ (Kigali time). */
   careerStartYear: 2022,
   productsBuilt: 10,
+  /** Your Cal.com (or similar) booking link, e.g. "https://cal.com/gilbert-muhire/15min". Empty = button hidden. */
+  booking: "",
 };
 
 /** Current year in Kigali, so the count flips at midnight on 1 January Rwanda time. */
@@ -52,6 +54,7 @@ export type Project = {
   visual: "studio" | "commerce" | "cloud";
   link: string;
   linkLabel: string;
+  team?: { name: string; role: string }[];
 };
 
 export const projects: Project[] = [
@@ -72,6 +75,11 @@ export const projects: Project[] = [
     visual: "studio",
     link: "https://zebracode.app",
     linkLabel: "VISIT ZEBRACODE.APP",
+    team: [
+      { name: "Muheto Hodal", role: "System Manager" },
+      { name: "Muhire Gilbert", role: "Software Design Engineer" },
+      { name: "Hakizimana Pascal", role: "UI/UX Designer" },
+    ],
   },
   {
     slug: "swiftmarket",
@@ -212,3 +220,12 @@ export const faq = [
     a: "Use the form below or email me directly. A short note about the problem, timeline and team is plenty to start.",
   },
 ];
+
+/**
+ * Real quotes only, from people who agreed to be quoted. The section stays hidden while this is empty.
+ * Example:
+ *   { quote: "Gilbert ...", name: "Muheto Hodal", role: "System Manager", org: "ZebraCode" },
+ *   { quote: "...", name: "Name withheld", role: "Colleague", org: "Algorithm Inc." },
+ */
+export type Testimonial = { quote: string; name: string; role: string; org: string };
+export const testimonials: Testimonial[] = [];

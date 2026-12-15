@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
 import type { Project } from "../data";
 import { site } from "../data";
 import { useCopy } from "./Toast";
+import { lookAt } from "./Eyes";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const EXPAND = [0.76, 0, 0.24, 1] as const;
@@ -17,7 +18,7 @@ function clipFromCard(slug: string) {
   const vw = window.innerWidth, vh = window.innerHeight;
   const card = document.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
   const r = card?.getBoundingClientRect();
-  const visible = r && r.bottom > vh * 0.15 && r.top < vh * 0.85;
+  const visible = r && r.bottom > vh * 0.15 && r.top < vh * 0.85 && r.right > vw * 0.1 && r.left < vw * 0.9;
   if (!r || !visible) return { clip: `inset(${vh}px 0px 0px 0px round 0px)`, fromCard: false };
   return { clip: `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round 4px)`, fromCard: true };
 }
@@ -63,6 +64,13 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
   const [origin] = useState(() => clipFromCard(project.slug));
   const back_to = clipFromCard(project.slug);
   const base = origin.fromCard ? 0.45 : 0.3;
+
+  // The eyes glance at the title once it has landed.
+  useEffect(() => {
+    const t = window.setTimeout(() => lookAt(document.getElementById("case-title")), origin.fromCard ? 900 : 700);
+    return () => window.clearTimeout(t);
+  }, [project]);
+
   const fade = (d: number) => ({ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { delay: base + d, duration: 0.7, ease } });
 
   return (
@@ -91,6 +99,19 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <motion.ul className="case-highlights" {...fade(0.35)}>
           {project.highlights.map((h, i) => <li key={h}><span>0{i + 1}</span>{h}</li>)}
         </motion.ul>
+        {project.team && (
+          <motion.div className="case-team" {...fade(0.4)}>
+            <small>THE TEAM · AS LISTED ON {project.link.replace(/^https?:\/\/(www\.)?/, "").toUpperCase()}</small>
+            <div>
+              {project.team.map((m) => (
+                <div key={m.name} className="team-member">
+                  <span className="team-avatar" aria-hidden="true">{m.name.split(" ").map((w) => w[0]).join("")}</span>
+                  <p><strong>{m.name}</strong><span>{m.role}</span></p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
         <div className="case-foot">
           <div className="case-actions">
             <a className="case-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={15} /></a>

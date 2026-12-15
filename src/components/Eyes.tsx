@@ -11,8 +11,20 @@ import { animate, motion, useAnimationControls, useMotionValue, useMotionValueEv
  * - Drag them out of the headline and drop them anywhere: they float above the page
  *   and keep watching while you scroll. Double-click (or drop them back on their
  *   empty sockets) to send them home. Their spot is remembered for the session.
+ * - Leave them alone for 30 seconds and they doze off (z z z); move, scroll, tap or press
+ *   a key and they jolt awake.
+ * - Other parts of the page can ask them to look somewhere: window.dispatchEvent(
+ *   new CustomEvent("eyes:look", { detail: { x, y, ms } })). Case studies use it to glance at the title.
  * Sized in `em`, so they scale with the headline on every screen.
  */
+const SLEEP_AFTER = 30000;
+
+/** Ask every pair of eyes on the page to look at an element for a moment. */
+export function lookAt(el: Element | null, ms = 1600) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  window.dispatchEvent(new CustomEvent("eyes:look", { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2, ms } }));
+}
 const POS_KEY = "eyes-pos-v1";
 type Saved = { fx: number; fy: number; fs: number }; // position as viewport fractions + font size in px
 type Shared = { tx: MotionValue<number>; ty: MotionValue<number>; rollOn: MotionValue<number>; rollA: MotionValue<number>; tick: MotionValue<number> };
@@ -64,8 +76,25 @@ export default function Eyes() {
   const sharedRef = useRef(shared);
   const s = sharedRef.current;
   const [wide, setWide] = useState(false);
-  const lastMove = useRef(0);
+  const lastMove = useRef(Date.now());
   const busy = useRef(false);
+  const [asleep, setAsleepState] = useState(false);
+  const asleepRef = useRef(false);
+  const setAsleep = (v: boolean) => { asleepRef.current = v; setAsleepState(v); };
+  const lookUntil = useRef(0);
+  const [jolt, setJolt] = useState(0);
+
+  const sleep = () => {
+    if (asleepRef.current) return;
+    setAsleep(true);
+    controls.start({ scaleY: [1, 0.5, 0.62, 0.08], transition: { duration: 1.4, times: [0, 0.45, 0.6, 1], ease: "easeInOut" } });
+  };
+  const wake = () => {
+    if (!asleepRef.current) return;
+    setAsleep(false);
+    setJolt((j) => j + 1);
+    controls.start({ scaleY: [0.08, 1.25, 1, 0.06, 1], transition: { duration: 0.7, times: [0, 0.25, 0.45, 0.65, 1], ease: "easeOut" } });
+  };
 
   const blink = (times: 1 | 2) => {
     const t = times === 2
@@ -78,9 +107,22 @@ export default function Eyes() {
   useEffect(() => {
     const move = (e: PointerEvent) => {
       lastMove.current = Date.now();
-      if (!s.rollOn.get()) { s.tx.set(e.clientX); s.ty.set(e.clientY); }
+      if (asleepRef.current) wake();
+      if (!s.rollOn.get() && Date.now() > lookUntil.current) { s.tx.set(e.clientX); s.ty.set(e.clientY); }
     };
-    const down = (e: PointerEvent) => { move(e); blink(2); };
+    const down = (e: PointerEvent) => { const was = asleepRef.current; move(e); if (!was) blink(2); };
+    const poke = () => { lastMove.current = Date.now(); if (asleepRef.current) wake(); };
+    const look = (e: Event) => {
+      const d = (e as CustomEvent<{ x: number; y: number; ms?: number }>).detail;
+      if (!d) return;
+      poke();
+      lookUntil.current = Date.now() + (d.ms ?? 1600);
+      s.tx.set(d.x); s.ty.set(d.y);
+    };
+    window.addEventListener("keydown", poke);
+    window.addEventListener("wheel", poke, { passive: true });
+    window.addEventListener("touchstart", poke, { passive: true });
+    window.addEventListener("eyes:look", look);
     const over = (e: MouseEvent) => setWide(!!(e.target as HTMLElement).closest?.("a,button"));
     const scroll = () => s.tick.set(s.tick.get() + 1); // eyes move with the page; re-aim
     window.addEventListener("pointermove", move, { passive: true });
@@ -88,6 +130,10 @@ export default function Eyes() {
     window.addEventListener("mouseover", over, { passive: true });
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      window.removeEventListener("keydown", poke);
+      window.removeEventListener("wheel", poke);
+      window.removeEventListener("touchstart", poke);
+      window.removeEventListener("eyes:look", look);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("mouseover", over);
@@ -101,8 +147,11 @@ export default function Eyes() {
     let timer = 0, alive = true;
     const loop = async () => {
       if (!alive) return;
-      const idle = Date.now() - lastMove.current > 2500;
-      if (!busy.current && !document.hidden) {
+      const still = Date.now() - lastMove.current;
+      const idle = still > 2500;
+      if (!busy.current && !document.hidden && !asleepRef.current && still > SLEEP_AFTER) {
+        sleep();
+      } else if (!busy.current && !document.hidden && !asleepRef.current) {
         busy.current = true;
         const roll = Math.random();
         if (idle && !reduced && roll < 0.4) {
@@ -112,7 +161,7 @@ export default function Eyes() {
           await animate(s.rollA, start + Math.PI * 2, { duration: 1.35, ease: [0.45, 0, 0.55, 1] });
           s.rollOn.set(0); s.tick.set(s.tick.get() + 1);
           await blink(1);
-        } else if (idle && !reduced && roll < 0.7) {
+        } else if (idle && !reduced && roll < 0.7 && Date.now() > lookUntil.current) {
           // Glance somewhere on screen, then blink.
           s.tx.set(Math.random() * window.innerWidth); s.ty.set(Math.random() * window.innerHeight);
           await new Promise((r) => setTimeout(r, 450));
@@ -225,13 +274,16 @@ export default function Eyes() {
   };
 
   const eyes = (
-    <motion.span ref={eyesRef} className={"eyes" + (grabbed ? " is-grabbed" : "")} aria-hidden="true"
+    <motion.span ref={eyesRef} className={"eyes" + (grabbed ? " is-grabbed" : "") + (asleep ? " is-asleep" : "")} aria-hidden="true"
+      data-cursor="DRAG"
       onPointerDown={startDrag} onDoubleClick={free ? goHome : undefined}
-      animate={{ scale: grabbed ? 1.18 : wide ? 1.12 : 1, rotate: grabbed ? -6 : 0, y: wide && !grabbed ? "-0.03em" : "0em" }}
-      transition={{ type: "spring", stiffness: 320, damping: 16 }}
-      title={free ? "Double-click to send me home" : "Drag me anywhere"}>
-      <Eye shared={s} controls={controls} reduced={reduced} />
-      <Eye shared={s} controls={controls} reduced={reduced} />
+      animate={{ scale: grabbed ? 1.18 : wide && !asleep ? 1.12 : 1, rotate: grabbed ? -6 : asleep ? 4 : 0, y: asleep ? "0.04em" : wide && !grabbed ? "-0.03em" : "0em" }}
+      transition={{ type: "spring", stiffness: 320, damping: 16 }}>
+      <motion.span key={jolt} className="eyes-jolt" initial={jolt ? { y: "-0.12em", scale: 1.08 } : false} animate={{ y: "0em", scale: 1 }} transition={{ type: "spring", stiffness: 600, damping: 12 }}>
+        <Eye shared={s} controls={controls} reduced={reduced} />
+        <Eye shared={s} controls={controls} reduced={reduced} />
+      </motion.span>
+      {asleep && <span className="zzz"><i>z</i><i>z</i><i>z</i></span>}
     </motion.span>
   );
 
@@ -245,5 +297,54 @@ export default function Eyes() {
         document.body,
       )}
     </>
+  );
+}
+
+/**
+ * A smaller pair that peeks over the top edge of the footer when it scrolls into view,
+ * following the pointer and blinking on its own.
+ */
+export function PeekEyes() {
+  const reduced = !!useReducedMotion();
+  const controls = useAnimationControls();
+  const shared: Shared = {
+    tx: useMotionValue(0), ty: useMotionValue(0), rollOn: useMotionValue(0), rollA: useMotionValue(0), tick: useMotionValue(0),
+  };
+  const sRef = useRef(shared);
+  const s = sRef.current;
+  const box = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShown(e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    const move = (e: PointerEvent) => { s.tx.set(e.clientX); s.ty.set(e.clientY); };
+    const look = (e: Event) => { const d = (e as CustomEvent<{ x: number; y: number }>).detail; if (d) { s.tx.set(d.x); s.ty.set(d.y); } };
+    const scroll = () => s.tick.set(s.tick.get() + 1);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("eyes:look", look);
+    window.addEventListener("scroll", scroll, { passive: true });
+    const t = window.setInterval(() => {
+      if (!document.hidden) controls.start({ scaleY: [1, 0.06, 1], transition: { duration: 0.2, ease: "easeInOut" } });
+    }, 3800);
+    return () => {
+      io.disconnect(); window.clearInterval(t);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("eyes:look", look);
+      window.removeEventListener("scroll", scroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <span ref={box} className="peek-eyes" aria-hidden="true">
+      <motion.span className="eyes" initial={{ y: "100%" }} animate={{ y: shown ? "18%" : "100%" }}
+        transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 220, damping: 18, delay: shown ? 0.25 : 0 }}>
+        <Eye shared={s} controls={controls} reduced={reduced} />
+        <Eye shared={s} controls={controls} reduced={reduced} />
+      </motion.span>
+    </span>
   );
 }
