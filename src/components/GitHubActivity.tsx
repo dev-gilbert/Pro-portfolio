@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import { site } from "../data";
+import { summarize } from "../lib/readme";
 
 type Repo = {
   name: string;
@@ -12,11 +13,14 @@ type Repo = {
   forks_count: number;
   pushed_at: string;
   fork: boolean;
+  default_branch: string;
+  /** First prose paragraph of the README, used when the repo has no description. */
+  summary?: string;
 };
 type Profile = { public_repos: number; followers: number };
 type Data = { repos: Repo[]; profile: Profile | null };
 
-const CACHE_KEY = "gh-activity-v1";
+const CACHE_KEY = "gh-activity-v2";
 const CACHE_MS = 60 * 60 * 1000; // 1 hour, keeps us far below GitHub's 60 req/h anonymous limit
 
 const LANG_COLORS: Record<string, string> = {
@@ -30,6 +34,20 @@ function timeAgo(iso: string) {
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   for (const [sec, unit] of units) if (s >= sec) return rtf.format(-Math.floor(s / sec), unit);
   return "just now";
+}
+
+/** raw.githubusercontent.com has no API rate limit and allows cross-origin reads. */
+async function readmeSummary(repo: Repo): Promise<string> {
+  const owner = site.githubUser;
+  for (const file of ["README.md", "readme.md"]) {
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo.name}/${repo.default_branch || "HEAD"}/${file}`,
+        { signal: AbortSignal.timeout?.(4000) });
+      if (res.ok) return summarize(await res.text());
+      if (res.status !== 404) return "";
+    } catch { return ""; }
+  }
+  return "";
 }
 
 async function load(): Promise<Data> {
@@ -47,6 +65,7 @@ async function load(): Promise<Data> {
   ]);
   if (!r.ok) throw new Error("GitHub " + r.status);
   const repos = ((await r.json()) as Repo[]).filter((x) => !x.fork).slice(0, 6);
+  await Promise.all(repos.filter((x) => !x.description?.trim()).map(async (x) => { x.summary = await readmeSummary(x); }));
   const profile = p.ok ? ((await p.json()) as Profile) : null;
   const d = { repos, profile };
   try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
@@ -89,7 +108,7 @@ export default function GitHubActivity() {
               {repo ? (
                 <a className="gh-card" href={repo.html_url} target="_blank" rel="noreferrer">
                   <div className="gh-card-top"><strong>{repo.name}</strong><ArrowUpRight size={16} /></div>
-                  <p>{repo.description || "No description yet."}</p>
+                  <p>{repo.description?.trim() || repo.summary || "No description yet."}</p>
                   <div className="gh-meta">
                     {repo.language && <span><i style={{ background: LANG_COLORS[repo.language] ?? "#8d9086" }} />{repo.language}</span>}
                     {repo.stargazers_count > 0 && <span><Star size={12} />{repo.stargazers_count}</span>}
