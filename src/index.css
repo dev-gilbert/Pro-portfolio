@@ -371,7 +371,7 @@ html.case-open .to-top{display:none}
   html,body{background:#fff!important;background-image:none!important;color:#111!important}
   .site-shell>*:not(.print-resume){display:none!important}
   .site-shell{background:#fff!important;overflow:visible}
-  .toast-region{display:none!important}
+  .toast-region,.eyes-free{display:none!important}
   .print-resume{display:block!important;font:10.5pt/1.5 "Manrope",Arial,sans-serif;color:#111}
   .print-resume h1{font-size:26pt;letter-spacing:-.04em;margin:0}
   .print-resume .r-role{font-size:12pt;margin:2pt 0 4pt;color:#333}
@@ -451,7 +451,14 @@ html.intro-lock,html.intro-lock body{overflow:hidden}
 /* ======================================================================
    Hero eyes: follow the pointer, blink, roll
    ====================================================================== */
-.eyes{display:inline-flex;gap:.07em;margin-left:.16em;vertical-align:-.01em;transform-origin:50% 100%}
+.eyes-home{display:inline-flex;margin-left:.16em;vertical-align:-.01em}
+.eyes{display:inline-flex;gap:.07em;transform-origin:50% 100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.eyes.is-grabbed{cursor:grabbing}
+.eyes.is-grabbed .eye{box-shadow:inset -.03em -.05em 0 #0000001f,0 .12em .3em #0006}
+.eyes-free{position:fixed;left:0;top:0;z-index:200;line-height:1;will-change:transform}
+.eyes-socket{display:inline-flex;gap:.07em}
+.eyes-socket i{display:block;width:.44em;height:.6em;border-radius:50%;border:.022em dashed currentColor;opacity:.28}
+html.intro-lock .eyes-free{visibility:hidden}
 .eye{position:relative;display:block;width:.44em;height:.6em;border-radius:50%;background:#f6f5ee;border:.022em solid var(--fg);box-shadow:inset -.03em -.05em 0 #0000001f;overflow:hidden}
 .pupil{position:absolute;left:50%;top:50%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:#080909;box-shadow:0 0 0 .032em #d7f36a}
 .pupil i{position:absolute;width:.06em;height:.06em;border-radius:50%;background:#fff;top:.035em;right:.04em}

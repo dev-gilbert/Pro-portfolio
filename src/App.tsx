@@ -240,7 +240,7 @@ function Portfolio() {
           <div className="project-list">
             {projects.map((project, index) => (
               <Reveal key={project.slug} delay={index * 0.06}>
-                <Tilt><a className={"project-card " + project.className} href={"?project=" + project.slug}
+                <Tilt><a className={"project-card " + project.className} href={"?project=" + project.slug} data-slug={project.slug}
                   aria-label={`${project.name} — ${project.type}. Open case study`}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openProject(index); }}>
                   <div className="project-info">

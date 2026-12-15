@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
 import type { Project } from "../data";
@@ -6,6 +6,21 @@ import { site } from "../data";
 import { useCopy } from "./Toast";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const EXPAND = [0.76, 0, 0.24, 1] as const;
+const FULL = "inset(0px 0px 0px 0px round 0px)";
+
+/**
+ * Clip-path that matches the project card on screen, so the case study grows out of it.
+ * Falls back to a wipe up from the bottom when the card isn't visible (deep link, palette, "next").
+ */
+function clipFromCard(slug: string) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const card = document.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
+  const r = card?.getBoundingClientRect();
+  const visible = r && r.bottom > vh * 0.15 && r.top < vh * 0.85;
+  if (!r || !visible) return { clip: `inset(${vh}px 0px 0px 0px round 0px)`, fromCard: false };
+  return { clip: `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round 4px)`, fromCard: true };
+}
 
 export default function CaseStudy({ project, total, next, visual, onClose, onNext }: {
   project: Project; total: number; next: Project; visual: ReactNode; onClose: () => void; onNext: () => void;
@@ -44,11 +59,17 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
     return () => { document.title = prev; };
   }, [project]);
 
-  const fade = (d: number) => ({ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.25 + d, duration: 0.7, ease } });
+  // Where the overlay grows from on open (measured once) and shrinks back to on close (measured each render).
+  const [origin] = useState(() => clipFromCard(project.slug));
+  const back_to = clipFromCard(project.slug);
+  const base = origin.fromCard ? 0.45 : 0.3;
+  const fade = (d: number) => ({ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, transition: { delay: base + d, duration: 0.7, ease } });
 
   return (
     <motion.div ref={root} className="case" role="dialog" aria-modal="true" aria-labelledby="case-title" data-lenis-prevent
-      initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }} transition={{ duration: 0.55, ease }}>
+      initial={{ clipPath: origin.clip }} animate={{ clipPath: FULL }}
+      exit={{ clipPath: back_to.clip, transition: { duration: back_to.fromCard ? 0.75 : 0.6, ease: EXPAND } }}
+      transition={{ duration: origin.fromCard ? 0.9 : 0.75, ease: EXPAND }}>
       <div className="case-inner" key={project.name}>
         <div className="case-top">
           <button ref={back} className="case-back" onClick={onClose}><ArrowLeft size={16} /> BACK TO WORK</button>
