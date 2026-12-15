@@ -40,7 +40,7 @@ export const projects: Project[] = [
     slug: "zebracode",
     number: "01",
     name: "ZebraCode",
-    role: "Engineering & product",
+    role: "Co-founder & software developer",
     problem: "Businesses in Rwanda and beyond need websites, apps and software they can rely on, and people need practical ways to build digital skills, adopt AI and reach opportunities abroad. Usually that means juggling several different providers.",
     approach: "ZebraCode brings it together as one Kigali-based team: thirteen services from web, mobile and custom software to UI/UX, digital marketing, AI training and study-abroad support, plus an Academy with six practical courses and its own flagship product, SwiftMarket.",
     highlights: ["13 services delivered by one team", "ZEBRACODE Academy with 6 courses in development, design, marketing and AI", "Six-step process from discovery to launch and long-term support"],
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     slug: "swiftmarket",
     number: "02",
     name: "SwiftMarket",
-    role: "Engineering & product",
+    role: "Co-founder & software developer",
     problem: "Most African merchants already sell online, but across WhatsApp chats, screenshots, manual stock checks, Mobile Money confirmations and phone calls to riders. Orders get lost and there are no central records.",
     approach: "One commerce platform built for how Africa already does business: a mobile-first storefront, ordering through WhatsApp, Mobile Money as a first-class payment rail, real-time inventory, delivery tracking and an AI assistant that works from the store’s own data.",
     highlights: [
@@ -173,7 +173,7 @@ export const education = [
   { title: "Advanced Diploma in Information Technology", place: "IPRC Kigali", date: "May 2023" },
 ];
 
-export const certifications = ["DevOps Advanced Certification — DTP", "Cisco CyberOps Associate — Cisco"];
+export const certifications = ["DevOps Advanced Certification — DTP", "Cisco CyberOps Associate — Cisco", "UI/UX Design — Solvit Africa"];
 
 export const faq = [
   {
