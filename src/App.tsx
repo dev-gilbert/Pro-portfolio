@@ -21,6 +21,7 @@ import Reveal from "./components/Reveal";
 import HScroll from "./components/HScroll";
 import Hills from "./components/Hills";
 import GitHubActivity from "./components/GitHubActivity";
+import { NowSection, WorkingHours } from "./components/Now";
 import { ShotCard, ShotVideo } from "./components/Footage";
 import { BookCall, Notes, Testimonials } from "./components/People";
 import { notes } from "./notes";
@@ -33,6 +34,7 @@ import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } fr
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
 const CommandPalette = lazy(() => import("./components/CommandPalette"));
 const NoteView = lazy(() => import("./components/NoteView"));
+const Archive = lazy(() => import("./components/Archive"));
 const Terminal = lazy(() => import("./components/Terminal"));
 
 function ProjectVisual({ kind }: { kind: Project["visual"] }) {
@@ -148,7 +150,7 @@ const NAV = [
 function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = useReducedMotion();
-  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null || noteFromUrl() !== null);
+  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null || noteFromUrl() !== null || /^\/archive\/?$/.test(location.pathname));
   const [introDone] = useState(ready); // decided once on load; Intro unmounts itself
   useSmoothScroll();
   const [selected, setSelected] = useState<number | null>(projectFromUrl);
@@ -182,6 +184,15 @@ function Portfolio() {
     setNoteSel((s) => { const n = ((s ?? 0) + 1) % notes.length; setNoteUrl(notes[n].slug, "replace"); return n; });
   }, []);
 
+  // The archive lives at /archive
+  const [archiveOpen, setArchiveOpen] = useState(() => /^\/archive\/?$/.test(location.pathname));
+  const openArchive = useCallback(() => { sound.whoosh(true); pushPath("/archive", { archive: true }, "push"); setArchiveOpen(true); }, []);
+  const closeArchive = useCallback(() => {
+    sound.whoosh(false);
+    if (history.state?.archive) history.back();
+    else { pushPath("/", {}, "replace"); setArchiveOpen(false); }
+  }, []);
+
   // Old ?project= / ?note= links: show the new address without adding a history entry.
   useEffect(() => {
     if (selected !== null && !location.pathname.startsWith("/work/")) setProjectUrl(projects[selected].slug, "replace");
@@ -190,7 +201,7 @@ function Portfolio() {
   }, []);
 
   useEffect(() => {
-    const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); };
+    const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); setArchiveOpen(/^\/archive\/?$/.test(location.pathname)); };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -240,17 +251,21 @@ function Portfolio() {
       id: "go-" + n.id, label: "Go to " + n.label, hint: "Section",
       run: () => { setSelected(null); setNoteSel(null); setTimeout(() => goto("#" + n.id), 50); },
     })),
-    ...notes.map((n, i) => ({ id: "note-" + n.slug, label: "Read: " + n.title, hint: "Note", run: () => openNote(i) })),
+    ...notes.map((n, i) => ({ id: "note-" + n.slug, label: "Read: " + n.title, hint: "Note", run: () => openNote(i),
+      text: [n.dek, n.tags.join(" "), ...n.body.map((b) => ("h" in b ? b.h : "p" in b ? b.p : "ul" in b ? b.ul.join(" ") : b.quote))].join(" ") })),
+    { id: "archive", label: "Open the archive: everything I've built", hint: "Work", run: () => openArchive() },
+    { id: "rss", label: "Subscribe to notes (RSS)", hint: "Notes", run: () => window.open("/rss.xml", "_blank", "noopener") },
     ...(site.booking ? [{ id: "book", label: "Book a 15-minute call", hint: "Calendar", run: () => window.open(site.booking, "_blank", "noopener") }] : []),
     ...(site.bookingLong ? [{ id: "book-long", label: "Book a 30-minute call", hint: "Calendar", run: () => window.open(site.bookingLong, "_blank", "noopener") }] : []),
-    ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i) })),
+    ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i),
+      text: [p.type, p.description, p.problem, p.approach, ...p.highlights, ...p.tags].join(" ") })),
     { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },
     { id: "terminal", label: "Open the secret terminal", hint: "Press `", run: () => setTermOpen(true) },
     { id: "email", label: "Copy email address", hint: "Contact", run: () => copy(site.email, "Email address copied") },
     { id: "github", label: "Open GitHub", hint: "Link", run: () => window.open(site.github, "_blank", "noopener") },
     { id: "linkedin", label: "Open LinkedIn", hint: "Link", run: () => window.open(site.linkedin, "_blank", "noopener") },
-  ], [openProject, openNote, toggleTheme, copy]);
+  ], [openProject, openNote, openArchive, toggleTheme, copy]);
 
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll();
@@ -351,14 +366,15 @@ function Portfolio() {
                 </a></Tilt>
               </Reveal>
             ))}
-            <a className="project-end" href={site.github} target="_blank" rel="noreferrer" data-cursor="OPEN">
+            <a className="project-end" href="/archive" data-cursor="VIEW"
+              onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openArchive(); }}>
               <small>{String(site.productsBuilt)}+ PRODUCTS BUILT</small>
               <strong><Rich text={t.work.more} /></strong>
               <span className="project-arrow"><ArrowUpRight size={26}/></span>
             </a>
           </HScroll>
           <div className="section-wrap">
-            <Reveal className="work-footer"><span>{t.work.footer}</span><a href={site.github} target="_blank" rel="noreferrer">{t.work.github} <ArrowUpRight size={15}/></a></Reveal>
+            <Reveal className="work-footer"><span>{t.work.footer}</span><span className="work-footer-links"><a href="/archive" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openArchive(); }}>{t.work.archive} <ArrowUpRight size={15}/></a><a href={site.github} target="_blank" rel="noreferrer">{t.work.github} <ArrowUpRight size={15}/></a></span></Reveal>
           </div>
         </section>
 
@@ -383,6 +399,8 @@ function Portfolio() {
         <Process />
         <Stack />
 
+        <NowSection />
+
         <section className="oss-section section-wrap" id="open-source" aria-labelledby="oss-title">
           <Reveal className="section-heading">
             <div><p className="eyebrow">OPEN SOURCE / LIVE</p><h2 id="oss-title"><Rich text={t.oss.title} /></h2></div>
@@ -403,6 +421,7 @@ function Portfolio() {
               <a className="contact-email" href={"mailto:" + site.email}>{site.email} <ArrowUpRight size={22}/></a>
               <button type="button" className="copy-btn" onClick={() => copy(site.email, t.contact.copy)} aria-label="Copy email address"><Copy size={16} /></button>
             </div>
+            <WorkingHours />
             <ContactForm />
             <div className="contact-bottom">
               <p>{t.contact.text}</p>
@@ -438,6 +457,9 @@ function Portfolio() {
           {noteSel !== null && (
             <NoteView key="note" note={notes[noteSel]} next={notes[(noteSel + 1) % notes.length]} onClose={closeNote} onNext={nextNote} />
           )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {archiveOpen && <Archive key="archive" onClose={closeArchive} />}
         </AnimatePresence>
         <AnimatePresence>
           {termOpen && (

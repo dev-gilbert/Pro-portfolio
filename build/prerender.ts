@@ -5,7 +5,7 @@
  * image, structured data and the full text in the page, so Google can index it and
  * LinkedIn/WhatsApp show the right preview. The app itself then boots and opens the page.
  */
-import { projects, site } from "../src/data";
+import { archive, projects, site } from "../src/data";
 import { notes, type Block } from "../src/notes";
 
 export type Page = { fileName: string; html: string };
@@ -89,11 +89,64 @@ export function renderPages(template: string): Page[] {
       }),
     });
   }
+  {
+    const title = `Archive — everything ${site.name} has built`;
+    const description = trim(`Products, production systems and open-source projects by ${site.name}, ${site.role} in Kigali: ${archive.slice(0, 6).map((a) => a.name).join(", ")} and more.`);
+    const row = (a: (typeof archive)[number]) => {
+      const links = [a.link && `<a href="${esc(a.link)}">${esc(a.link.replace(/^https?:\/\/(www\.)?/, ""))}</a>`, a.repo && `<a href="https://github.com/${site.githubUser}/${esc(a.repo)}">source</a>`].filter(Boolean).join(" · ");
+      return `<li><strong>${esc(a.name)}</strong> (${esc(a.year)}, ${esc(a.kind)})${a.line ? ` — ${esc(a.line)}` : ""}${a.tech.length ? ` <em>${esc(a.tech.join(", "))}</em>` : ""}${links ? ` ${links}` : ""}</li>`;
+    };
+    const body = `
+      <p><a href="/">← ${esc(site.name)}, ${esc(site.role)}</a></p>
+      <h1>Everything I’ve built</h1>
+      <p>${esc(description)}</p>
+      <ol>${archive.map(row).join("\n")}</ol>`;
+    out.push({
+      fileName: "archive/index.html",
+      html: page(template, {
+        path: "/archive", title, description, image: "/og-image.png", type: "website", body,
+        jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description, url: `${site.url}/archive`, author: person,
+          hasPart: archive.map((a) => ({ "@type": "CreativeWork", name: a.name, ...(a.line ? { description: a.line } : {}), ...(a.link ? { url: a.link } : {}) })) },
+      }),
+    });
+  }
   return out;
 }
 
+const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** RSS 2.0 feed of the notes, with the full text of each. */
+export function rss() {
+  const items = notes.map((n) => {
+    const url = `${site.url}/notes/${n.slug}`;
+    return `    <item>
+      <title>${xml(n.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${new Date(n.published + "T08:00:00+02:00").toUTCString()}</pubDate>
+      <description>${xml(n.dek)}</description>
+${n.tags.map((t) => `      <category>${xml(t)}</category>`).join("\n")}
+      <content:encoded><![CDATA[<p><em>${esc(n.dek)}</em></p>${n.body.map(blockHtml).join("")}<p><a href="${url}">Read on ${esc(site.name)}’s site</a></p>]]></content:encoded>
+    </item>`;
+  });
+  const latest = notes.map((n) => n.published).sort().at(-1)!;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Notes by ${xml(site.name)}</title>
+    <link>${site.url}/#notes</link>
+    <atom:link href="${site.url}/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Short write-ups from building payments, tax reporting and commerce software in Rwanda.</description>
+    <language>en</language>
+    <lastBuildDate>${new Date(latest + "T08:00:00+02:00").toUTCString()}</lastBuildDate>
+${items.join("\n")}
+  </channel>
+</rss>
+`;
+}
+
 export function sitemap(today = new Date().toISOString().slice(0, 10)) {
-  const urls = ["/", ...projects.map((p) => `/work/${p.slug}`), ...notes.map((n) => `/notes/${n.slug}`)];
+  const urls = ["/", "/archive", ...projects.map((p) => `/work/${p.slug}`), ...notes.map((n) => `/notes/${n.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${site.url}${u === "/" ? "/" : u}</loc><lastmod>${today}</lastmod><priority>${u === "/" ? "1.0" : "0.8"}</priority></url>`).join("\n")}

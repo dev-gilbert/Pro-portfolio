@@ -18,7 +18,7 @@ type Dict = {
   nav: { work: string; services: string; about: string; experience: string; stack: string; notes: string; talk: string; faq: string; contact: string };
   status: string;
   hero: { eyebrow: string; line1: string; line2: string; working: string; intro: string; work: string; resume: string; scroll: string; explore: string };
-  work: { eyebrow: string; title: string; aside: string; footer: string; more: string; github: string };
+  work: { eyebrow: string; title: string; aside: string; footer: string; more: string; github: string; archive: string };
   services: { eyebrow: string; title: string; aside: string; items: Item[] };
   about: { eyebrow: string; title: string; lead: string; copy: (y: number) => string; years: string; products: string; tech: string; facts: Item[] };
   experience: { eyebrow: string; title: string; education: string; certifications: string; englishNote: string };
@@ -41,7 +41,7 @@ const en: Dict = {
     intro: "I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.",
     work: "See my work", resume: "Résumé", scroll: "SCROLL TO EXPLORE ↓", explore: "Explore selected work",
   },
-  work: { eyebrow: "SELECTED WORK / 2024—26", title: "Ideas into *impact.*", aside: "A few things I’m building.\nMore than pixels, built for people.", footer: "BUILT WITH CURIOSITY AND A HEALTHY RESPECT FOR EDGE CASES.", more: "More work\non *GitHub.*", github: "MORE ON GITHUB" },
+  work: { eyebrow: "SELECTED WORK / 2024—26", title: "Ideas into *impact.*", aside: "A few things I’m building.\nMore than pixels, built for people.", footer: "BUILT WITH CURIOSITY AND A HEALTHY RESPECT FOR EDGE CASES.", more: "Everything\nI’ve *built.*", github: "MORE ON GITHUB", archive: "FULL ARCHIVE" },
   services: {
     eyebrow: "WHAT I DO", title: "Where I add\n*the most value.*", aside: "From the database to the deploy pipeline.\nOne engineer who sees the whole system.",
     items: [
@@ -98,7 +98,7 @@ const rw: Dict = {
     intro: "Ndi Gilbert, injeniyeri wa porogaramu uhindura ibibazo bikomeye mo ibicuruzwa by’ingirakamaro, sisitemu zizewe n’ubunararibonye bwa digitale bwatekerejweho neza.",
     work: "Reba ibyo nakoze", resume: "CV", scroll: "MANUKA UREBE ↓", explore: "Reba imishinga yatoranyijwe",
   },
-  work: { eyebrow: "IMISHINGA YATORANYIJWE / 2024—26", title: "Ibitekerezo bivamo *impinduka.*", aside: "Bimwe mu byo ndimo kubaka.\nBirenze amashusho, byubakiwe abantu.", footer: "BYUBATSWE MU MATSIKO NO KWITA KU TUNTU DUTO.", more: "Indi mirimo\nkuri *GitHub.*", github: "IBINDI KURI GITHUB" },
+  work: { eyebrow: "IMISHINGA YATORANYIJWE / 2024—26", title: "Ibitekerezo bivamo *impinduka.*", aside: "Bimwe mu byo ndimo kubaka.\nBirenze amashusho, byubakiwe abantu.", footer: "BYUBATSWE MU MATSIKO NO KWITA KU TUNTU DUTO.", more: "Ibyo nubatse\n*byose.*", github: "IBINDI KURI GITHUB", archive: "IBYO NUBATSE BYOSE" },
   services: {
     eyebrow: "IBYO NKORA", title: "Aho ntanga\n*umusaruro kurusha.*", aside: "Kuva kuri database kugeza ku gushyira porogaramu ku murongo.\nInjeniyeri umwe ubona sisitemu yose.",
     items: [
@@ -155,7 +155,7 @@ const fr: Dict = {
     intro: "Je suis Gilbert, ingénieur logiciel : je transforme des problèmes complexes en produits utiles, en systèmes fiables et en expériences numériques soignées.",
     work: "Voir mes projets", resume: "CV", scroll: "DÉFILEZ POUR EXPLORER ↓", explore: "Voir les projets",
   },
-  work: { eyebrow: "PROJETS CHOISIS / 2024—26", title: "Des idées qui ont de *l’impact.*", aside: "Quelques projets en cours.\nPlus que des pixels, pensés pour les gens.", footer: "CONSTRUIT AVEC CURIOSITÉ ET UN SAIN RESPECT DES CAS LIMITES.", more: "Plus de projets\nsur *GitHub.*", github: "PLUS SUR GITHUB" },
+  work: { eyebrow: "PROJETS CHOISIS / 2024—26", title: "Des idées qui ont de *l’impact.*", aside: "Quelques projets en cours.\nPlus que des pixels, pensés pour les gens.", footer: "CONSTRUIT AVEC CURIOSITÉ ET UN SAIN RESPECT DES CAS LIMITES.", more: "Tout ce que\nj’ai *construit.*", github: "PLUS SUR GITHUB", archive: "TOUTES LES RÉALISATIONS" },
   services: {
     eyebrow: "CE QUE JE FAIS", title: "Là où j’apporte\n*le plus de valeur.*", aside: "De la base de données au déploiement.\nUn ingénieur qui voit tout le système.",
     items: [
