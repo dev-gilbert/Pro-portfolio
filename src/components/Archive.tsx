@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
 import { archive, GH_HIDE, GH_TOPIC, HOME_TITLE, site, type ArchiveItem } from "../data";
-import { addSummaries, describe, loadGitHub, repoUrl, saveGitHub, type Repo } from "../lib/github";
+import { addSummaries, describe, HIDDEN_EVENT, hiddenRepos, loadGitHub, repoUrl, saveGitHub, type Repo } from "../lib/github";
 
 const EXPAND = [0.76, 0, 0.24, 1] as const;
 const FULL = "inset(0px 0px 0px 0px round 0px)";
@@ -12,10 +12,10 @@ type Kind = (typeof KINDS)[number];
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 /** Repos tagged `portfolio` on GitHub that aren't already in the list. */
-function extraFromTopics(repos: Repo[]): ArchiveItem[] {
+function extraFromTopics(repos: Repo[], hidden: Set<string>): ArchiveItem[] {
   const listed = new Set(archive.map((a) => a.repo?.toLowerCase()));
   return repos
-    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()) && !GH_HIDE.some((h) => h.toLowerCase() === r.name.toLowerCase()))
+    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()) && !hidden.has(r.name.toLowerCase()))
     .map((r) => ({ name: r.name.replace(/[-_]+/g, " "), year: r.created_at.slice(0, 4), kind: "Open source" as const, tech: r.language ? [r.language] : [], repo: r.name, link: r.homepage || undefined }));
 }
 
@@ -26,6 +26,7 @@ export default function Archive({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<Kind>("All");
   const [repos, setRepos] = useState<Map<string, Repo>>(new Map());
   const [extra, setExtra] = useState<ArchiveItem[]>([]);
+  const [hidden, setHidden] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -44,19 +45,24 @@ export default function Archive({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let alive = true;
-    loadGitHub().then(async (d) => {
-      const more = extraFromTopics(d.repos);
+    const refresh = () => loadGitHub().then(async (d) => {
+      const hide = await hiddenRepos(d.repos);
+      const more = extraFromTopics(d.repos, hide);
       const wanted = new Set([...archive, ...more].filter((a) => a.repo && !a.line).map((a) => a.repo!.toLowerCase()));
       await addSummaries(d.repos.filter((r) => wanted.has(r.name.toLowerCase())));
       saveGitHub(d);
       if (!alive) return;
       setRepos(new Map(d.repos.map((r) => [r.name.toLowerCase(), r])));
       setExtra(more);
+      setHidden(hide);
     }).catch(() => { /* static list still works without GitHub */ });
-    return () => { alive = false; };
+    refresh();
+    window.addEventListener(HIDDEN_EVENT, refresh);
+    return () => { alive = false; window.removeEventListener(HIDDEN_EVENT, refresh); };
   }, []);
 
-  const all = useMemo(() => [...archive, ...extra].filter((a) => !a.repo || !GH_HIDE.some((h) => h.toLowerCase() === a.repo!.toLowerCase())), [extra]);
+  // GH_HIDE applies straight away; the terminal's list once GitHub has loaded.
+  const all = useMemo(() => [...archive, ...extra].filter((a) => !a.repo || !(hidden.size ? hidden : new Set(GH_HIDE.map((h) => h.toLowerCase()))).has(a.repo.toLowerCase())), [extra, hidden]);
   const rows = kind === "All" ? all : all.filter((a) => a.kind === kind);
   const count = (k: Kind) => (k === "All" ? all.length : all.filter((a) => a.kind === k).length);
 

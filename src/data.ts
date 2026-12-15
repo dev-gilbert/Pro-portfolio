@@ -271,7 +271,8 @@ export const testimonials: Testimonial[] = [
  * - Show a repo: add the topic `portfolio` to it on GitHub (repo page → ⚙ next to About → Topics).
  *   Once any repo has the topic, only tagged repos are shown. Until then, the repos listed in
  *   `archive` below are shown.
- * - Hide a repo everywhere on this site (cards and archive): add its name to GH_HIDE.
+ * - Hide a repo everywhere on this site (cards and archive): add its name to GH_HIDE, or type
+ *   `admin hide <repo>` in the site's terminal (press `) — no redeploy needed. See README.
  */
 export const GH_TOPIC = "portfolio";
 export const GH_HIDE = ["dev-gilbert", "Pro-portfolio", "My_Portfolio", "portfolio"];

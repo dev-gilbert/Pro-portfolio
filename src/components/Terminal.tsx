@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { projects, site, stack, yearsOfExperience, cvUrl } from "../data";
 import { notes } from "../notes";
 import { lookAt } from "./Eyes";
+import { setHiddenHashes } from "../lib/github";
 
 /** Things the terminal can ask the page to do. */
 export type TerminalActions = {
@@ -18,6 +19,21 @@ export type TerminalActions = {
 };
 
 type Line = { kind: "in" | "out" | "err" | "ok"; text: ReactNode };
+type AdminAction = { action: "hide" | "show" | "list"; repo?: string };
+
+/** Kept in memory for this tab only (never written to storage). */
+const adminPassword: { current: string | null } = { current: null };
+
+/** Call /api/hidden with the admin password. */
+async function admin(password: string, body: AdminAction) {
+  const r = await fetch("/api/hidden", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { status: r.status, data: data as { names?: string[]; hidden?: string[]; error?: string } };
+}
 
 const COMMANDS = ["help", "whoami", "ls", "projects", "open", "notes", "read", "cv", "hire", "contact", "email", "book", "socials", "stack", "experience", "date", "theme", "lang", "sound", "eyes", "konami", "coffee", "echo", "clear", "exit", "sudo"];
 const PROMPT = "gilbert@kigali:~$";
@@ -32,6 +48,10 @@ export default function Terminal(a: TerminalActions) {
   const [value, setValue] = useState("");
   const [hist, setHist] = useState<string[]>([]);
   const [hi, setHi] = useState(-1);
+  // Admin: the password lives only in memory, until the tab is closed or `admin logout`.
+  const password = adminPassword;
+  const [askPassword, setAskPassword] = useState<AdminAction | null>(null);
+  const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -144,6 +164,17 @@ export default function Terminal(a: TerminalActions) {
       case "quit":
         setTimeout(a.close, 150);
         return [ok("bye 👋")];
+      case "admin": {
+        const [sub, name] = [args[0]?.toLowerCase(), args[1]];
+        if (sub === "logout") { password.current = null; return [ok("Logged out of admin.")]; }
+        const act: AdminAction | null =
+          (sub === "hide" || sub === "show") && name ? { action: sub, repo: name.replace(/^.*github\.com\/[^/]+\//, "").replace(/\/$/, "") }
+          : sub === "hidden" || sub === "list" ? { action: "list" } : null;
+        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hidden        list hidden repos", "admin logout        forget the password");
+        if (password.current) { void doAdmin(act, password.current); return []; }
+        setTimeout(() => setAskPassword(act), 0);
+        return out("Admin access needed.");
+      }
       case "rm":
         return [err("rm: refusing to delete the portfolio. It took a while to build.")];
       case "sudo": {
@@ -159,7 +190,41 @@ export default function Terminal(a: TerminalActions) {
     }
   };
 
+  const print = (...l: Line[]) => setLines((x) => [...x, ...l]);
+
+  const doAdmin = async (act: AdminAction, pw: string) => {
+    setBusy(true);
+    try {
+      const { status, data } = await admin(pw, act);
+      if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
+      if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }
+      password.current = pw;
+      if (data.hidden) setHiddenHashes(data.hidden);
+      const names = data.names ?? [];
+      if (act.action === "hide") print(ok(`✔ ${act.repo} is hidden from the site.`));
+      if (act.action === "show") print(ok(`✔ ${act.repo} can be shown again (if it's tagged or in the archive).`));
+      print(...out(names.length ? `hidden: ${names.join(", ")}` : "No repos are hidden from the terminal."));
+    } catch {
+      print(err("Couldn't reach the server. Check your connection."));
+    } finally {
+      setBusy(false);
+      setTimeout(() => input.current?.focus(), 0);
+    }
+  };
+
+  const submitPassword = () => {
+    const act = askPassword!;
+    const pw = value;
+    setAskPassword(null);
+    setValue("");
+    print({ kind: "in", text: "password: " + "•".repeat(Math.min(pw.length, 16)) });
+    if (!pw) { print(err("Cancelled.")); return; }
+    void doAdmin(act, pw);
+  };
+
   const submit = () => {
+    if (busy) return;
+    if (askPassword) { submitPassword(); return; }
     const entered: Line = { kind: "in", text: value };
     const result = run(value); // run once, outside the state updater (it may open tabs)
     setLines((l) => [...l, entered, ...result]);
@@ -177,10 +242,13 @@ export default function Terminal(a: TerminalActions) {
         {lines.map((l, i) => (
           <p key={i} className={"term-" + l.kind}>{l.kind === "in" ? <><b>{PROMPT}</b> {l.text}</> : l.text}</p>
         ))}
+        {busy && <p className="term-out">…</p>}
         <div className="term-input">
-          <b>{PROMPT}</b>
-          <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off" aria-label="Terminal command"
+          <b>{askPassword ? "password:" : PROMPT}</b>
+          <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete={askPassword ? "current-password" : "off"}
+            type={askPassword ? "password" : "text"} aria-label={askPassword ? "Admin password" : "Terminal command"}
             onKeyDown={(e) => {
+              if (askPassword && e.key !== "Enter") return;
               if (e.key === "Enter") submit();
               else if (e.key === "ArrowUp") { e.preventDefault(); const n = hi < 0 ? hist.length - 1 : Math.max(0, hi - 1); if (hist[n] !== undefined) { setHi(n); setValue(hist[n]); } }
               else if (e.key === "ArrowDown") { e.preventDefault(); const n = hi + 1; if (n >= hist.length || hi < 0) { setHi(-1); setValue(""); } else { setHi(n); setValue(hist[n]); } }
