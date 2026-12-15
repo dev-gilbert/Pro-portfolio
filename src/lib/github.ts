@@ -86,7 +86,11 @@ export function saveGitHub(d: { repos: Repo[]; profile: Profile | null }) {
 /* ───────── Repos hidden from the terminal (`admin hide <repo>`) ───────── */
 
 export const HIDDEN_EVENT = "gh:hidden-changed";
-let hiddenHashes: Promise<Set<string>> | null = null;
+type HiddenList = { all: boolean; hashes: Set<string> };
+let hiddenHashes: Promise<HiddenList> | null = null;
+/** In the set hiddenRepos() returns, "*" means every repo is hidden. */
+export const ALL = "*";
+export const isHidden = (hidden: Set<string>, name: string) => hidden.has(ALL) || hidden.has(name.toLowerCase());
 
 const sha256 = async (text: string) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -95,23 +99,24 @@ const sha256 = async (text: string) =>
 function loadHiddenHashes() {
   if (!hiddenHashes) {
     hiddenHashes = fetch("/api/hidden", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { hidden: [] }))
-      .then((d: { hidden?: string[] }) => new Set(d.hidden ?? []))
-      .catch(() => new Set<string>());
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d: { all?: boolean; hidden?: string[] }) => ({ all: !!d.all, hashes: new Set(d.hidden ?? []) }))
+      .catch(() => ({ all: false, hashes: new Set<string>() }));
   }
   return hiddenHashes;
 }
 
 /** After the terminal changes the list: use the new fingerprints and tell the page to re-filter. */
-export function setHiddenHashes(list: string[]) {
-  hiddenHashes = Promise.resolve(new Set(list));
+export function setHiddenHashes(list: string[], all = false) {
+  hiddenHashes = Promise.resolve({ all, hashes: new Set(list) });
   window.dispatchEvent(new Event(HIDDEN_EVENT));
 }
 
 /** Lowercase names of every repo that must not be shown: GH_HIDE plus the terminal's list. */
 export async function hiddenRepos(repos: Repo[]): Promise<Set<string>> {
   const out = new Set(GH_HIDE.map((h) => h.toLowerCase()));
-  const hashes = await loadHiddenHashes();
+  const { all, hashes } = await loadHiddenHashes();
+  if (all) out.add(ALL);
   if (hashes.size && crypto?.subtle) {
     await Promise.all(repos.map(async (r) => { if (hashes.has(await sha256(r.name.toLowerCase()))) out.add(r.name.toLowerCase()); }));
   }
@@ -124,7 +129,7 @@ export async function hiddenRepos(repos: Repo[]): Promise<Set<string>> {
  * Anything in GH_HIDE or hidden from the terminal is never shown.
  */
 export function shipped(repos: Repo[], hidden: Set<string>, n = 6) {
-  const visible = repos.filter((r) => !hidden.has(r.name.toLowerCase()));
+  const visible = repos.filter((r) => !isHidden(hidden, r.name));
   const tagged = visible.filter((r) => r.topics?.includes(GH_TOPIC));
   if (tagged.length) return tagged.slice(0, n);
   const listed = new Set(archive.flatMap((a) => (a.repo ? [a.repo.toLowerCase()] : [])));
