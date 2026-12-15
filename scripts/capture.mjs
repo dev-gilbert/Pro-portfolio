@@ -28,6 +28,19 @@ async function settle(page) {
   await wait(1500);
 }
 
+/** Dismiss cookie / consent banners (choosing the privacy-preserving option) so they don't cover the shots. */
+async function dismissBanners(page) {
+  for (const name of ["Decline", "Reject", "Reject all", "Decline all"]) {
+    const b = page.getByRole("button", { name, exact: true }).first();
+    if (await b.count().catch(() => 0)) { await b.click({ timeout: 2000 }).catch(() => {}); await wait(500); }
+  }
+}
+
+/** Scroll so an element's top sits just under the site's sticky header. */
+async function frameAt(page, el, offset = 130) {
+  await el.evaluate((e, o) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - o), offset);
+}
+
 /** Scroll through the whole page once so lazy images and scroll animations have run. */
 async function warmUp(page) {
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -43,6 +56,7 @@ async function shoot(browser, site, dir) {
   const page = await ctx.newPage();
   await page.goto(site.url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await settle(page);
+  await dismissBanners(page);
   await warmUp(page);
   await page.screenshot({ path: join(dir, "hero.jpg"), type: "jpeg", quality: 82 });
   manifest.shots.push({ file: "hero.jpg", label: "Home" });
@@ -50,8 +64,7 @@ async function shoot(browser, site, dir) {
   for (const text of site.sections) {
     const el = page.getByText(text, { exact: false }).first();
     if (!(await el.count())) continue;
-    await el.scrollIntoViewIfNeeded().catch(() => {});
-    await page.evaluate(() => window.scrollBy(0, -110));
+    await frameAt(page, el);
     await wait(1400);
     const file = `s${i++}.jpg`;
     await page.screenshot({ path: join(dir, file), type: "jpeg", quality: 82 });
@@ -64,6 +77,7 @@ async function shoot(browser, site, dir) {
   const m = await mctx.newPage();
   await m.goto(site.url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await settle(m);
+  await dismissBanners(m);
   await m.screenshot({ path: join(dir, "mobile.jpg"), type: "jpeg", quality: 82 });
   manifest.mobile = "mobile.jpg";
   await mctx.close();
@@ -75,6 +89,8 @@ async function shoot(browser, site, dir) {
   const v = await vctx.newPage();
   await v.goto(site.url, { waitUntil: "domcontentloaded", timeout: 45000 });
   await settle(v);
+  await dismissBanners(v);
+  await v.evaluate(() => window.scrollTo(0, 0));
   await v.mouse.move(640, 400);
   await wait(1200);
   const total = await v.evaluate(() => document.documentElement.scrollHeight - innerHeight);
