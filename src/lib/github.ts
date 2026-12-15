@@ -83,13 +83,48 @@ export function saveGitHub(d: { repos: Repo[]; profile: Profile | null }) {
   try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
 }
 
+/* ───────── Repos hidden from the terminal (`admin hide <repo>`) ───────── */
+
+export const HIDDEN_EVENT = "gh:hidden-changed";
+let hiddenHashes: Promise<Set<string>> | null = null;
+
+const sha256 = async (text: string) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/** Fingerprints of hidden repos from /api/hidden (names stay private). Empty if not set up. */
+function loadHiddenHashes() {
+  if (!hiddenHashes) {
+    hiddenHashes = fetch("/api/hidden", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { hidden: [] }))
+      .then((d: { hidden?: string[] }) => new Set(d.hidden ?? []))
+      .catch(() => new Set<string>());
+  }
+  return hiddenHashes;
+}
+
+/** After the terminal changes the list: use the new fingerprints and tell the page to re-filter. */
+export function setHiddenHashes(list: string[]) {
+  hiddenHashes = Promise.resolve(new Set(list));
+  window.dispatchEvent(new Event(HIDDEN_EVENT));
+}
+
+/** Lowercase names of every repo that must not be shown: GH_HIDE plus the terminal's list. */
+export async function hiddenRepos(repos: Repo[]): Promise<Set<string>> {
+  const out = new Set(GH_HIDE.map((h) => h.toLowerCase()));
+  const hashes = await loadHiddenHashes();
+  if (hashes.size && crypto?.subtle) {
+    await Promise.all(repos.map(async (r) => { if (hashes.has(await sha256(r.name.toLowerCase()))) out.add(r.name.toLowerCase()); }));
+  }
+  return out;
+}
+
 /**
  * What "Recently shipped" shows. Opt-in only, so a new repo never appears by itself:
  * repos with the GitHub topic `portfolio`, or (until any repo has it) the repos listed in the archive.
- * Anything in GH_HIDE is never shown.
+ * Anything in GH_HIDE or hidden from the terminal is never shown.
  */
-export function shipped(repos: Repo[], n = 6) {
-  const visible = repos.filter((r) => !GH_HIDE.some((h) => h.toLowerCase() === r.name.toLowerCase()));
+export function shipped(repos: Repo[], hidden: Set<string>, n = 6) {
+  const visible = repos.filter((r) => !hidden.has(r.name.toLowerCase()));
   const tagged = visible.filter((r) => r.topics?.includes(GH_TOPIC));
   if (tagged.length) return tagged.slice(0, n);
   const listed = new Set(archive.flatMap((a) => (a.repo ? [a.repo.toLowerCase()] : [])));

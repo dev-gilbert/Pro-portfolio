@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import { site } from "../data";
-import { addSummaries, describe, loadGitHub, previewImage, saveGitHub, shipped, type Profile, type Repo } from "../lib/github";
+import { addSummaries, describe, HIDDEN_EVENT, hiddenRepos, loadGitHub, previewImage, saveGitHub, shipped, type Profile, type Repo } from "../lib/github";
 import Contributions from "./Contributions";
 
 const LANG_COLORS: Record<string, string> = {
@@ -28,14 +28,17 @@ export default function GitHubActivity() {
   useEffect(() => {
     if (!near) return;
     let alive = true;
-    loadGitHub()
+    const refresh = () => loadGitHub()
       .then(async (d) => {
-        await addSummaries(shipped(d.repos));
+        const list = shipped(d.repos, await hiddenRepos(d.repos));
+        await addSummaries(list);
         saveGitHub(d);
-        if (alive) setData({ repos: shipped(d.repos), profile: d.profile });
+        if (alive) setData({ repos: list, profile: d.profile });
       })
       .catch(() => alive && setFailed(true));
-    return () => { alive = false; };
+    refresh();
+    window.addEventListener(HIDDEN_EVENT, refresh);
+    return () => { alive = false; window.removeEventListener(HIDDEN_EVENT, refresh); };
   }, [near]);
 
   const items: (Repo | null)[] = data?.repos ?? Array.from({ length: 6 }, () => null);

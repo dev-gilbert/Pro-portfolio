@@ -62,3 +62,21 @@ All in `src/data.ts`:
 - **Working hours** (`hours`): Kigali hours used for the "I'll reply tomorrow morning" line on the contact section.
 
 Generated on every deploy: `/rss.xml` (notes feed), `/archive` (crawlable page), `sitemap.xml`. The contributions grid is read from GitHub by `api/contributions.js` and cached for 6 hours.
+
+## Hiding repos from the terminal
+
+Press <kbd>`</kbd> on the site to open the terminal, then:
+
+```
+admin hide MedHub      # hide a repo from Recently shipped and the archive (a GitHub URL works too)
+admin show MedHub      # undo
+admin hidden           # list what's hidden
+admin logout           # forget the password in this tab
+```
+
+The first admin command asks for your password; it's kept in memory until the tab closes. Changes apply to every visitor within about 10 seconds, with no redeploy. The site only publishes fingerprints of hidden names, never the names. Five wrong passwords lock that visitor out for 15 minutes.
+
+One-time setup in Vercel:
+1. **Storage → Create Database → Upstash for Redis** (free plan is plenty), then connect it to this project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. **Settings → Environment Variables → Add** `ADMIN_PASSWORD` (at least 12 characters, mark it Sensitive), for Production and Preview.
+3. Redeploy.
