@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight, Code2, Copy, FileText, Mail, Menu, X } from "lucide-react";
 import ParticleCanvas from "./components/ParticleCanvas";
@@ -9,7 +9,9 @@ import { isMac } from "./lib/platform";
 import ContactForm from "./components/ContactForm";
 import { Scramble, KigaliClock } from "./components/Scramble";
 import { useTheme } from "./hooks/useTheme";
-import { Preloader, Cursor, Marquee, Counter, BackToTop, skipIntro } from "./components/Extras";
+import { Cursor, Marquee, Counter, BackToTop, skipIntro } from "./components/Extras";
+import Intro from "./components/Intro";
+import StatusBadge from "./components/StatusBadge";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import Reveal from "./components/Reveal";
 import GitHubActivity from "./components/GitHubActivity";
@@ -60,6 +62,24 @@ function ProjectVisual({ kind }: { kind: Project["visual"] }) {
   </div>;
 }
 
+/** Hero line revealed character by character, each letter rising out of a mask. */
+function SplitLine({ text, tail, className = "", ready, reduced, delay }: { text: string; tail?: ReactNode; className?: string; ready: boolean; reduced: boolean; delay: number }) {
+  const chars = [...text];
+  return (
+    <span className={"hero-line " + className} aria-hidden="true">
+      {chars.map((c, i) => (
+        <motion.span key={i} className="hero-char" initial={reduced ? false : { y: "115%", rotate: 8 }}
+          animate={ready ? { y: 0, rotate: 0 } : undefined}
+          transition={{ duration: 0.95, delay: delay + i * 0.045, ease: [0.22, 1, 0.36, 1] }}>{c}</motion.span>
+      ))}
+      {tail && (
+        <motion.span className="hero-char" initial={reduced ? false : { scale: 0, opacity: 0 }} animate={ready ? { scale: 1, opacity: 1 } : undefined}
+          transition={{ type: "spring", stiffness: 420, damping: 14, delay: delay + chars.length * 0.045 + 0.25 }}>{tail}</motion.span>
+      )}
+    </span>
+  );
+}
+
 const projectFromUrl = () => {
   const slug = new URLSearchParams(window.location.search).get("project");
   const i = projects.findIndex((p) => p.slug === slug);
@@ -91,6 +111,7 @@ function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = useReducedMotion();
   const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null);
+  const [introDone] = useState(ready); // decided once on load; Intro unmounts itself
   useSmoothScroll();
   const [selected, setSelected] = useState<number | null>(projectFromUrl);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -159,7 +180,7 @@ function Portfolio() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main">Skip to content</a>
-      {!ready && <Preloader onStart={() => setReady(true)} />}
+      {!introDone && <Intro onReveal={() => setReady(true)} />}
       <Cursor />
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <div className="grain" aria-hidden="true" />
@@ -183,15 +204,15 @@ function Portfolio() {
       <main id="main" tabIndex={-1}>
         <section className="hero section-wrap" id="home" ref={heroRef} aria-label="Introduction">
           <div className="hero-meta">
-            <span><i className="status-dot" aria-hidden="true"/> AVAILABLE FOR SELECT OPPORTUNITIES</span>
+            <StatusBadge href="#contact" className="hero-status" />
             <span>KIGALI <KigaliClock /> <span className="meta-cross" aria-hidden="true">✳</span> WORKING EVERYWHERE</span>
           </div>
           <motion.div className="hero-title-wrap" style={{ y: titleY, opacity: heroFade }}>
             <motion.p className="eyebrow hero-eyebrow" initial={reduced ? false : { opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.15, duration: 0.65 }}>SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER</motion.p>
             <h1>
               <span className="sr-only">Gilbert Muhire, software engineer. </span>
-              <span className="hero-line" aria-hidden="true"><motion.span initial={reduced ? false : { y: "110%" }} animate={ready ? { y: 0 } : undefined} transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}>HELLO,</motion.span></span>
-              <span className="hero-line hero-line-two" aria-hidden="true"><motion.span initial={reduced ? false : { y: "110%" }} animate={ready ? { y: 0 } : undefined} transition={{ duration: 0.9, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}>WORLD<i>.</i></motion.span></span>
+              <SplitLine text="HELLO," ready={ready} reduced={!!reduced} delay={0.15} />
+              <SplitLine text="WORLD" tail={<i>.</i>} className="hero-line-two" ready={ready} reduced={!!reduced} delay={0.32} />
             </h1>
           </motion.div>
           <motion.div className="hero-bottom" style={{ y: introY, opacity: heroFade }}>

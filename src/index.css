@@ -388,3 +388,62 @@ html.case-open .to-top{display:none}
 /* `clip` hides horizontal overflow without making the shell a scroll container,
    so anchor links / scrollIntoView move the window instead of the wrapper. */
 .site-shell{overflow:hidden;overflow:clip}
+
+/* ======================================================================
+   Status badge: "Open to new roles" with a breathing live dot
+   ====================================================================== */
+:root{--live:#2fd36b}
+.status-badge{display:inline-flex;align-items:center;gap:10px;padding:7px 13px 7px 11px;border:1px solid #2fd36b40;background:#2fd36b12;border-radius:999px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);white-space:nowrap;transition:background .3s,border-color .3s}
+a.status-badge:hover{background:#2fd36b26;border-color:#2fd36b88}
+.theme-light .status-badge{background:#2fd36b18;border-color:#1f9e4f55;color:#163d22}
+.live-indicator{position:relative;width:8px;height:8px;flex:none;display:inline-block}
+.live-indicator i,.live-indicator:before,.live-indicator:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--live)}
+.live-indicator i{box-shadow:0 0 10px var(--live);animation:live-breathe 1.8s ease-in-out infinite}
+.live-indicator:before,.live-indicator:after{opacity:0;animation:live-ping 1.8s cubic-bezier(0,0,.2,1) infinite}
+.live-indicator:after{animation-delay:.9s}
+@keyframes live-breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
+@keyframes live-ping{0%{opacity:.55;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+.hero-meta{align-items:center}.hero-meta .hero-status{margin:-7px 0;align-self:center}
+@media(max-width:640px){.hero-meta .hero-status{font-size:8.5px;padding:6px 10px 6px 9px;gap:8px}}
+@media(prefers-reduced-motion:reduce){.live-indicator i,.live-indicator:before,.live-indicator:after{animation:none}}
+
+/* ======================================================================
+   Hero title: per-character reveal
+   ====================================================================== */
+.hero-line{display:block;overflow:hidden;padding:0 0 .1em}
+.hero-line>.hero-char{display:inline-block;transform-origin:0 100%;will-change:transform}
+
+/* ======================================================================
+   Opening sequence
+   ====================================================================== */
+html.intro-lock,html.intro-lock body{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:400;color:#f2f1eb;cursor:pointer;user-select:none}
+.intro-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none}
+.intro-cols i{display:block;height:100%;margin-right:-1px;will-change:transform}
+.intro-cols.acid i{background:#d7f36a}
+.intro-cols.ink i{background:#080909}
+.intro-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:30px clamp(20px,4vw,56px) 26px}
+.intro-top{display:flex;justify-content:space-between;gap:16px;font:10px var(--mono);letter-spacing:.14em;color:#8d9086}
+.intro-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
+.intro-dot{width:clamp(12px,1.4vw,18px);height:clamp(12px,1.4vw,18px);border-radius:50%;background:#d7f36a;box-shadow:0 0 30px #d7f36a88;flex:none}
+.intro-word-mask{display:block;overflow:hidden;padding:.06em 0 .14em}
+.intro-word{display:block;font-size:clamp(56px,9vw,132px);font-weight:800;letter-spacing:-.075em;line-height:1;white-space:nowrap}
+.intro-word i{font-family:Georgia,serif;font-weight:400;color:#d7f36a}
+.intro-word.is-last{letter-spacing:-.07em}
+.intro-translate{position:absolute;left:50%;top:calc(50% + clamp(48px,6vw,86px));transform:translateX(-50%);margin:0;font:10px var(--mono);letter-spacing:.14em;color:#8d9086;white-space:nowrap}
+.intro-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.intro-meta{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.intro-meta .status-badge{color:#f2f1eb;background:#2fd36b12;border-color:#2fd36b40}
+.intro-skip{font:9px var(--mono);letter-spacing:.14em;color:#5f625a}
+.intro-count{font-size:clamp(64px,12vw,170px);line-height:.8;letter-spacing:-.08em;font-weight:800;font-variant-numeric:tabular-nums}
+.intro-count i{font-family:Georgia,serif;font-weight:400;font-size:.3em;color:#d7f36a;letter-spacing:0;margin-left:6px}
+.intro-bar{height:1px;background:#262825;margin-top:22px;overflow:hidden}
+.intro-bar span{display:block;height:100%;background:#d7f36a;transform-origin:0 50%;transition:transform .12s linear}
+@media(max-width:640px){
+  .intro-top span:nth-child(2){display:none}
+  .intro-word{font-size:clamp(46px,14vw,72px)}
+  .intro-translate{font-size:8px;letter-spacing:.08em}
+  .intro-skip{display:none}
+  .intro-cols{grid-template-columns:repeat(3,1fr)}
+  .intro-cols i:nth-child(n+4){display:none}
+}

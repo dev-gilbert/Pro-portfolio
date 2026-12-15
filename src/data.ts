@@ -12,6 +12,7 @@ export const site = {
   githubUser: "dev-gilbert",
   linkedin: "https://linkedin.com/in/gilbert-muhire",
   location: "Kigali, Rwanda",
+  status: "Open to new roles",
 };
 
 export type Project = {
