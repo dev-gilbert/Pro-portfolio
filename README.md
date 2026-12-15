@@ -19,15 +19,23 @@ npm run preview
 ```
 
 ## Customize
-- Edit project content in `src/App.tsx`.
-- Edit visual styles and responsive breakpoints in `src/index.css`.
-- Update metadata and fonts in `index.html`.
+- **All content lives in `src/data.ts`**: projects (case studies), services, process, grouped stack, experience, FAQ and contact links. Add a project or job there and every section, the command palette and the printable résumé update.
+- Visual styles and breakpoints: `src/index.css`.
+- SEO metadata, Open Graph tags and structured data (JSON-LD): `index.html`. Social preview image: `public/og-image.png` (1200×630).
+- Contact form: copy `.env.example` to `.env` and set `VITE_WEB3FORMS_KEY` (also add it in Vercel → Project → Settings → Environment Variables).
 
 ## Features
 - **Motion animations** (`motion/react`): staggered hero entrance, scroll-triggered reveals, hero parallax, spring-based reading progress bar, magnetic scroll button, 3D tilt on project cards, staggered skill chips.
 - **Interactive particles**: a full-page canvas particle network (`src/components/ParticleCanvas.tsx`) that links nearby particles, reacts to the cursor, pauses when the tab is hidden, and recolours with the theme.
 - **Dark / light mode**: animated sun/moon toggle (`src/components/ThemeToggle.tsx`). Follows the system setting until you choose, remembers your choice in `localStorage`, and applies before first paint (no flash).
 - **Smooth scrolling**: inertia scrolling and eased anchor navigation via [Lenis](https://github.com/darkroomengineering/lenis) (`src/hooks/useSmoothScroll.ts`).
-- **Accessibility**: all motion, particles and smooth scrolling respect `prefers-reduced-motion`.
+- **Accessibility**: skip link, visible keyboard focus, labelled landmarks, accessible dialogs (focus trap, Escape, focus restore), ARIA combobox command palette, form errors announced to screen readers. All motion, particles and smooth scrolling respect `prefers-reduced-motion` (and data-saver mode).
+- **Sections**: hero, selected work, services, about, experience, process, grouped tech stack, live GitHub activity, FAQ, contact.
+- **Deep-linkable case studies**: `/?project=ihute` opens a case study directly; each has a "Copy link" button and its own tab title.
+- **Live GitHub module** (`src/components/GitHubActivity.tsx`): recently pushed public repos, stars and languages, fetched only when scrolled near and cached for an hour.
+- **Printable résumé**: the "Résumé" buttons (and ⌘K → Download résumé) print a clean one-page A4 CV generated from `src/data.ts` — choose "Save as PDF".
+- **Command palette**: ⌘K / Ctrl K to jump to sections, open case studies, copy the email, switch theme or print the résumé.
+- **SEO & sharing**: canonical URL, Open Graph / Twitter cards, Person + WebSite JSON-LD, crawlable fallback content, `robots.txt`, `sitemap.xml`, web app manifest, favicons and a custom 404 page.
+- **Performance**: case study and command palette are lazy-loaded; React, Motion and Lenis ship as separate long-cached chunks; fonts load without blocking first paint; hashed assets are cached for a year (`vercel.json`), with security headers on every response.
 
 Project artwork is created with CSS and HTML rather than external image dependencies.

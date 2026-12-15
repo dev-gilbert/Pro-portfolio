@@ -8,18 +8,21 @@ export default function CommandPalette({ commands, open, setOpen }: { commands: 
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const list = useMemo(() => commands.filter((c) => (c.label + c.hint).toLowerCase().includes(q.toLowerCase())), [commands, q]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return s ? commands.filter((c) => (c.label + " " + c.hint).toLowerCase().includes(s)) : commands;
+  }, [commands, q]);
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(!open); }
-      else if (e.key === "Escape" && open) setOpen(false);
-    };
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [open, setOpen]);
   useEffect(() => { if (open) { setQ(""); setIdx(0); setTimeout(() => input.current?.focus(), 30); } }, [open]);
   useEffect(() => setIdx(0), [q]);
+  useEffect(() => { listRef.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" }); }, [idx]);
 
   const run = (c?: Cmd) => { if (!c) return; setOpen(false); setTimeout(c.run, 250); };
 
@@ -27,10 +30,12 @@ export default function CommandPalette({ commands, open, setOpen }: { commands: 
     <AnimatePresence>
       {open && (
         <motion.div className="cmdk-backdrop" data-lenis-prevent initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
-          <motion.div className="cmdk" role="dialog" aria-label="Command palette" onClick={(e) => e.stopPropagation()}
+          <motion.div className="cmdk" role="dialog" aria-modal="true" aria-label="Command palette" onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: -16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10, scale: 0.97 }} transition={{ type: "spring", stiffness: 380, damping: 30 }}>
-            <div className="cmdk-input"><Search size={16} />
+            <div className="cmdk-input"><Search size={16} aria-hidden="true" />
               <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type a command or search…"
+                role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list"
+                aria-activedescendant={list[idx] ? "cmd-" + list[idx].id : undefined} aria-label="Search commands"
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, list.length - 1)); }
                   if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
@@ -38,11 +43,11 @@ export default function CommandPalette({ commands, open, setOpen }: { commands: 
                 }} />
               <kbd>ESC</kbd>
             </div>
-            <ul>
-              {list.length === 0 && <li className="cmdk-empty">No results</li>}
+            <ul id="cmdk-list" role="listbox" ref={listRef}>
+              {list.length === 0 && <li className="cmdk-empty" role="option" aria-selected="false" aria-disabled="true">No results</li>}
               {list.map((c, i) => (
-                <li key={c.id} className={i === idx ? "active" : ""} onMouseEnter={() => setIdx(i)} onClick={() => run(c)}>
-                  <span>{c.label}</span><em>{c.hint}</em>{i === idx && <CornerDownLeft size={14} />}
+                <li id={"cmd-" + c.id} role="option" aria-selected={i === idx} key={c.id} className={i === idx ? "active" : ""} onMouseEnter={() => setIdx(i)} onClick={() => run(c)}>
+                  <span>{c.label}</span><em>{c.hint}</em>{i === idx && <CornerDownLeft size={14} aria-hidden="true" />}
                 </li>
               ))}
             </ul>

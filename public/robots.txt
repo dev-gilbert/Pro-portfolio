@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gilbertmuhire.zebracode.app/sitemap.xml

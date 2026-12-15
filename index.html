@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#080909" />
     <meta name="color-scheme" content="dark light" />
     <script>
@@ -20,14 +20,105 @@
         } catch (e) {}
       })();
     </script>
-    <meta name="description" content="Gilbert Muhire is a software engineer building useful products, reliable systems, and thoughtful digital experiences." />
-    <title>Gilbert Muhire — Software Engineer</title>
+
+    <title>Gilbert Muhire — Software Engineer in Kigali, Rwanda</title>
+    <meta name="description" content="Gilbert Muhire is a full-stack software engineer in Kigali, Rwanda, building payments, commerce, compliance and infrastructure products with Python, TypeScript, React and FastAPI." />
+    <meta name="author" content="Gilbert Muhire" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://gilbertmuhire.zebracode.app/" />
+
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Gilbert Muhire" />
+    <meta property="og:title" content="Gilbert Muhire — Software Engineer" />
+    <meta property="og:description" content="Full-stack engineer building useful products, reliable systems and thoughtful digital experiences. Payments · Infrastructure · Product." />
+    <meta property="og:url" content="https://gilbertmuhire.zebracode.app/" />
+    <meta property="og:image" content="https://gilbertmuhire.zebracode.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gilbert Muhire — Software Engineer. Hello, world." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="profile:first_name" content="Gilbert" />
+    <meta property="profile:last_name" content="Muhire" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gilbert Muhire — Software Engineer" />
+    <meta name="twitter:description" content="Full-stack engineer building useful products, reliable systems and thoughtful digital experiences." />
+    <meta name="twitter:image" content="https://gilbertmuhire.zebracode.app/og-image.png" />
+
+    <!-- Icons & app manifest -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Fonts: connect early, load without blocking first paint -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://api.github.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" /></noscript>
+
+    <!-- Structured data for search engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://gilbertmuhire.zebracode.app/#person",
+            "name": "Gilbert Muhire",
+            "jobTitle": "Software Engineer",
+            "url": "https://gilbertmuhire.zebracode.app/",
+            "image": "https://gilbertmuhire.zebracode.app/og-image.png",
+            "email": "mailto:muhiregilbert27@gmail.com",
+            "address": { "@type": "PostalAddress", "addressLocality": "Kigali", "addressCountry": "RW" },
+            "worksFor": { "@type": "Organization", "name": "Algorithm Inc. Ltd / Ishyiga Software" },
+            "knowsAbout": ["Software engineering", "Python", "TypeScript", "React", "Next.js", "FastAPI", "Node.js", "PostgreSQL", "Redis", "Docker", "AWS", "CI/CD", "Payments", "Infrastructure"],
+            "sameAs": ["https://github.com/dev-gilbert", "https://linkedin.com/in/gilbert-muhire"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://gilbertmuhire.zebracode.app/#website",
+            "url": "https://gilbertmuhire.zebracode.app/",
+            "name": "Gilbert Muhire — Software Engineer",
+            "inLanguage": "en",
+            "author": { "@id": "https://gilbertmuhire.zebracode.app/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "url": "https://gilbertmuhire.zebracode.app/",
+            "mainEntity": { "@id": "https://gilbertmuhire.zebracode.app/#person" }
+          }
+        ]
+      }
+    </script>
+
+    <style>
+      /* Shown only until the app boots (and to crawlers / no-JS visitors). */
+      .boot{animation:boot-in 0s 1.5s both;min-height:100vh;background:#080909;color:#f2f1eb;font-family:Manrope,system-ui,sans-serif;padding:12vh 7vw;box-sizing:border-box}
+      .theme-light .boot{background:#e9e8e1;color:#171914}
+      .boot h1{font-size:clamp(48px,10vw,140px);letter-spacing:-.08em;line-height:.9;margin:0 0 24px}
+      .boot p{max-width:520px;line-height:1.7;opacity:.75}
+      .boot a{color:inherit}
+      @keyframes boot-in{from{visibility:hidden}to{visibility:visible}}
+      .boot ul{padding-left:18px;opacity:.75;line-height:1.8}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot">
+        <h1>Gilbert Muhire</h1>
+        <p>Full-stack software engineer in Kigali, Rwanda, turning complex problems into useful products, dependable systems and thoughtful digital experiences. Experienced across fintech, payments, e-commerce, ERP and POS.</p>
+        <ul>
+          <li>IHUTE — search-led commerce marketplace</li>
+          <li>Compliance OS — business compliance platform</li>
+          <li>CloudGuard — infrastructure security for small teams</li>
+          <li>DigFootPrint — security intelligence concept</li>
+        </ul>
+        <p><a href="mailto:muhiregilbert27@gmail.com">muhiregilbert27@gmail.com</a> · <a href="https://github.com/dev-gilbert">GitHub</a> · <a href="https://linkedin.com/in/gilbert-muhire">LinkedIn</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
