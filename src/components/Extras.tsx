@@ -10,36 +10,6 @@ export function skipIntro() {
   }
 }
 
-/** Counter + curtain wipe shown once per session. */
-export function Preloader({ onStart }: { onStart: () => void }) {
-  const [n, setN] = useState(0);
-  const [show, setShow] = useState(true);
-  useEffect(() => {
-    const c = animate(0, 100, {
-      duration: 1.6,
-      ease: [0.65, 0, 0.35, 1],
-      onUpdate: (v) => setN(Math.round(v)),
-      onComplete: () => {
-        try { sessionStorage.setItem("intro", "1"); } catch { /* ignore */ }
-        setShow(false);
-        onStart();
-      },
-    });
-    return () => c.stop();
-  }, []);
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.div className="preloader" exit={{ y: "-100%", transition: { duration: 0.95, ease: [0.76, 0, 0.24, 1] } }}>
-          <span className="pre-label">GILBERT MUHIRE — PORTFOLIO 2026</span>
-          <strong className="pre-count">{String(n).padStart(2, "0")}<i>%</i></strong>
-          <div className="pre-bar"><motion.span style={{ scaleX: n / 100 }} /></div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 /** Trailing ring cursor that grows over links and buttons (mouse only). */
 export function Cursor() {
   const x = useMotionValue(-100), y = useMotionValue(-100);
