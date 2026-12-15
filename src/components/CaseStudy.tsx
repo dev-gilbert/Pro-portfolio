@@ -92,7 +92,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
           <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year}</b></div>
           <div><small>STACK</small><b>{project.tags.join(" · ")}</b></div>
         </motion.div>
-        <motion.div layoutId={"art-" + project.slug} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
+        <motion.div {...fade(0.2)} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
         <motion.div className="case-grid" {...fade(0.3)}>
           <div><small>01 — THE PROBLEM</small><p>{project.problem}</p></div>
           <div><small>02 — THE APPROACH</small><p>{project.approach}</p></div>

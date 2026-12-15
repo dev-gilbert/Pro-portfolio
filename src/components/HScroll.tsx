@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 
 function useMedia(query: string) {
@@ -31,14 +31,14 @@ function Pinned({ heading, children, count }: { heading: ReactNode; children: Re
   const [vh, setVh] = useState(() => window.innerHeight);
   const [index, setIndex] = useState(1);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    // Measured from a ResizeObserver callback (after layout) to avoid a forced reflow on load.
     const measure = () => {
       const el = track.current;
       if (!el) return;
       setDist(Math.max(0, el.scrollWidth - window.innerWidth));
       setVh(window.innerHeight);
     };
-    measure();
     const ro = new ResizeObserver(measure);
     if (track.current) ro.observe(track.current);
     window.addEventListener("resize", measure);

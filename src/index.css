@@ -727,3 +727,21 @@ html.konami .toast{color:#d7f36a}
 html.konami .hero-intro,html.konami .hero-meta,html.konami .hero-index,html.konami .eyebrow,html.konami .section-aside,html.konami .about-copy,html.konami .project-description,html.konami .project-kicker{color:#262a1a}
 html.konami .hero-stamp{background:#0c0d0a;border-color:#0c0d0a;color:#d7f36a}
 html.konami .hero-stamp strong{color:#d7f36a}
+
+/* Lighthouse contrast fixes: small muted labels need ≥ 4.5:1 */
+.theme-light .cmdk-btn kbd,.theme-light .nav-links>a:not(.nav-contact),.theme-light .nav-links a span,.theme-light .site-footer>span,.theme-light .site-footer>a:last-of-type,
+.theme-light .about-number,.theme-light .about-facts span,.theme-light .experience-date span,.theme-light .work-footer,.theme-light .lang-switch button:not(.is-active),
+.theme-light .project-kicker,.theme-light .hero-index,.theme-light .hscroll-foot{color:#4e5048}
+.theme-light .project-type{color:#4f5f36}
+.theme-light .service-num{color:#4a6118}
+:root:not(.theme-light) .nav-links>a:not(.nav-contact),:root:not(.theme-light) .lang-switch button:not(.is-active),:root:not(.theme-light) .cmdk-btn kbd{color:#b3b6aa}
+:root:not(.theme-light) .nav-links a span,:root:not(.theme-light) .site-footer>span,:root:not(.theme-light) .site-footer>a:last-of-type{color:#a2a597}
+.site-footer>span,.site-footer>a:last-of-type{font-size:9px}
+.intro-top{color:#b4b7ac}
+.intro-skip{color:#8d9086}
+/* Compositor-only versions of small looping animations */
+.eq i{height:11px;transform:scaleY(.27);transform-origin:50% 100%;transition:transform .3s}
+@keyframes eq{0%,100%{transform:scaleY(.27)}50%{transform:scaleY(1)}}
+.gh-live i{position:relative;box-shadow:none;animation:none}
+.gh-live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--acid);animation:live-ping 2s cubic-bezier(0,0,.2,1) infinite}
+@media(prefers-reduced-motion:reduce){.gh-live i::after{animation:none}}

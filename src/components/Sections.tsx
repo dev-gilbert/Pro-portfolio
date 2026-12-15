@@ -70,7 +70,7 @@ export function Process() {
       <div className="process-list">
         {(t.process.steps.length ? t.process.steps : process).map((p, i) => (
           <Reveal key={i} delay={i * 0.08} className="process-step">
-            <span className="process-num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="process-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
           </Reveal>

@@ -342,7 +342,7 @@ function Portfolio() {
                     <p className="project-description">{project.description}</p>
                     <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                   </div>
-                  <motion.div layoutId={"art-" + project.slug} className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
+                  <motion.div className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
                 </a></Tilt>
               </Reveal>
             ))}
