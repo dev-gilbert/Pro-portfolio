@@ -1,7 +1,7 @@
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Plus } from "lucide-react";
 import Reveal from "./Reveal";
-import { experience, faq, process, projects, services, site, stack } from "../data";
+import { certifications, education, experience, faq, process, projects, services, site, stack } from "../data";
 
 export function Services() {
   return (
@@ -39,6 +39,18 @@ export function Experience() {
               <div className="experience-tags">{e.tags.map((t) => <span key={t}>{t}</span>)}</div>
             </article>
           ))}
+          <div className="edu">
+            <div>
+              <h3 className="edu-title">Education</h3>
+              {education.map((e) => (
+                <div className="edu-item" key={e.title}><strong>{e.title}</strong><span>{e.place}</span><em>{e.date}</em></div>
+              ))}
+            </div>
+            <div>
+              <h3 className="edu-title">Certifications</h3>
+              {certifications.map((c) => <div className="edu-item" key={c}><strong>{c}</strong></div>)}
+            </div>
+          </div>
         </div>
       </Reveal>
     </section>
@@ -120,7 +132,7 @@ export function Resume() {
       </header>
       <section>
         <h2>Profile</h2>
-        <p>Full-stack software engineer with hands-on experience across fintech, payments, e-commerce, ERP and POS products. I work across backend services, APIs, databases, deployment pipelines and the user experience that ties everything together.</p>
+        <p>Software engineer with 4+ years of hands-on experience across fintech, payments, e-commerce, ERP and POS products. I work across backend services, APIs, databases, deployment pipelines and the user experience that ties everything together.</p>
       </section>
       <section>
         <h2>Experience</h2>
@@ -139,6 +151,11 @@ export function Resume() {
             <p>{p.description} <em>{p.tags.join(", ")}</em></p>
           </div>
         ))}
+      </section>
+      <section>
+        <h2>Education & certifications</h2>
+        {education.map((e) => <div className="r-row" key={e.title}><strong>{e.title} — {e.place}</strong><span>{e.date}</span></div>)}
+        <p>{certifications.join(" · ")}</p>
       </section>
       <section>
         <h2>Skills</h2>

@@ -25,21 +25,31 @@ const CaseStudy = lazy(() => import("./components/CaseStudy"));
 const CommandPalette = lazy(() => import("./components/CommandPalette"));
 
 function ProjectVisual({ kind }: { kind: Project["visual"] }) {
-  if (kind === "search") {
-    return <div className="visual-search">
-      <div className="visual-top"><span>ihute / discover</span><span>RW · 01</span></div>
-      <div className="search-orb"><span>Find what<br />you need.</span><div className="orb-arrow"><ArrowUpRight size={20} /></div></div>
-      <div className="mock-search"><span>⌕</span> Fresh fruit near me <span className="mock-enter">↵</span></div>
-      <div className="visual-pills"><span>Groceries</span><span>Fashion</span><span>Home</span></div>
+  if (kind === "studio") {
+    return <div className="visual-studio">
+      <div className="studio-stripes" />
+      <div className="visual-top"><span>zebracode.app</span><span>KIGALI · RW</span></div>
+      <div className="studio-body">
+        <span className="studio-logo">Z</span>
+        <strong className="studio-head">We build digital experiences people <em>remember.</em></strong>
+        <div className="studio-services"><span>Web</span><span>Mobile</span><span>UI/UX</span><span>Software</span><span>AI</span><span>Academy</span></div>
+      </div>
+      <div className="studio-stats"><div><b>13</b><small>SERVICES</small></div><div><b>6</b><small>COURSES</small></div><div><b>1 day</b><small>REPLY TIME</small></div></div>
     </div>;
   }
-  if (kind === "compliance") {
-    return <div className="visual-compliance">
-      <div className="dashboard-head"><span>COMPLIANCE / OVERVIEW</span><span className="live-dot">● LIVE</span></div>
-      <div className="score-row"><div><small>COMPLIANCE HEALTH</small><strong>92<span>/100</span></strong></div><div className="score-ring"><span>92%</span></div></div>
-      <div className="mini-bars"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
-      <div className="task-line"><span className="task-check">✓</span><span>Tax clearance evidence</span><b>Verified</b></div>
-      <div className="task-line"><span className="task-pending">↗</span><span>Annual return</span><b>In progress</b></div>
+  if (kind === "commerce") {
+    return <div className="visual-commerce">
+      <div className="dashboard-head"><span>swiftmarket.app / dashboard</span><span className="live-dot">● LIVE</span></div>
+      <div className="sm-kpis">
+        <div><small>TODAY’S SALES</small><strong>RWF 1.28M</strong><em>+12.4%</em></div>
+        <div><small>ORDERS</small><strong>128</strong><em className="muted">24 to deliver</em></div>
+      </div>
+      <div className="sm-chat">
+        <p className="in">Do you have black sneakers size 42?</p>
+        <p className="out">Yes! We have 3 pairs available.</p>
+        <p className="in">I’ll take one.</p>
+      </div>
+      <div className="sm-toast"><i /> MoMo payment confirmed <b>+RWF 48,500</b></div>
     </div>;
   }
   if (kind === "cloud") {
@@ -55,12 +65,7 @@ function ProjectVisual({ kind }: { kind: Project["visual"] }) {
       </div>
     </div>;
   }
-  return <div className="visual-footprint">
-    <div className="scan-grid"/>
-    <div className="scan-target"><span/><i/><b/></div>
-    <div className="scan-label"><small>EXTERNAL EXPOSURE / SCAN 004</small><strong>Know your<br />digital edge.</strong><span><i/> INTELLIGENCE READY</span></div>
-    <div className="scan-coordinates">-1.9441° S<br/>30.0619° E</div>
-  </div>;
+  return null;
 }
 
 /** Hero line revealed character by character, each letter rising out of a mask. */
@@ -92,13 +97,7 @@ const setProjectUrl = (slug: string | null, mode: "push" | "replace") => {
   history[mode === "push" ? "pushState" : "replaceState"]({ cs: !!slug }, "", url.pathname + url.search + url.hash);
 };
 
-const printResume = () => {
-  document.documentElement.classList.remove("theme-anim");
-  const title = document.title;
-  document.title = `${site.name} - Resume`; // becomes the suggested PDF file name
-  window.addEventListener("afterprint", () => { document.title = title; }, { once: true });
-  window.print();
-};
+const openResume = () => window.open(site.cv, "_blank", "noopener");
 
 const NAV = [
   { id: "work", label: "Work", count: String(projects.length).padStart(2, "0") },
@@ -159,7 +158,7 @@ function Portfolio() {
       run: () => { setSelected(null); setTimeout(() => goto("#" + n.id), 50); },
     })),
     ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i) })),
-    { id: "resume", label: "Download résumé (PDF)", hint: "Print", run: printResume },
+    { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },
     { id: "email", label: "Copy email address", hint: "Contact", run: () => copy(site.email, "Email address copied") },
     { id: "github", label: "Open GitHub", hint: "Link", run: () => window.open(site.github, "_blank", "noopener") },
@@ -221,7 +220,7 @@ function Portfolio() {
               <p className="hero-intro">I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.</p>
               <div className="hero-ctas">
                 <a href="#work" className="hero-cta primary">See my work <ArrowDown size={15} /></a>
-                <button type="button" className="hero-cta" onClick={printResume}><FileText size={15} /> Résumé</button>
+                <a className="hero-cta" href={site.cv} target="_blank" rel="noreferrer"><FileText size={15} /> Résumé</a>
               </div>
             </div>
             <Magnetic><a href="#work" className="round-link" aria-label="Explore selected work"><ArrowDown size={21}/></a></Magnetic>
@@ -266,8 +265,8 @@ function Portfolio() {
             <div className="about-content">
               <h2 id="about-title">I care about the <i>whole system.</i></h2>
               <p className="about-lead">Not just shipping code. Understanding the problem, designing the right solution, and making sure it keeps working long after launch.</p>
-              <p className="about-copy">I’m a full-stack software engineer with hands-on experience across fintech, payments, e-commerce, ERP and POS products. My work moves between backend services, APIs, databases, deployment pipelines and the user experience that ties everything together.</p>
-              <div className="stat-row"><Counter to={3} suffix="+" label="YEARS SHIPPING" /><Counter to={projects.length} label="PRODUCTS BUILT" /><Counter to={skillCount} label="TECHNOLOGIES" /></div>
+              <p className="about-copy">I’m a software engineer with 4+ years building, integrating, deploying and supporting systems across fintech, payments, e-commerce, ERP and POS. My work moves between backend services, APIs, databases, cloud infrastructure and the user experience that ties everything together, from first requirements to production support. I hold a BSc in Software Engineering (AUCA) and an Advanced Diploma in IT (IPRC Kigali).</p>
+              <div className="stat-row"><Counter to={4} suffix="+" label="YEARS SHIPPING" /><Counter to={projects.length} label="PRODUCTS BUILT" /><Counter to={skillCount} label="TECHNOLOGIES" /></div>
               <div className="about-facts">
                 <div><span>01</span><strong>Product-minded</strong><p>Start with the real problem. Build what matters.</p></div>
                 <div><span>02</span><strong>Infrastructure-aware</strong><p>Reliable systems are part of the product.</p></div>
@@ -306,7 +305,7 @@ function Portfolio() {
                 <a href={site.github} target="_blank" rel="noreferrer"><Code2 size={16}/> GitHub <ArrowUpRight size={14}/></a>
                 <a href={site.linkedin} target="_blank" rel="noreferrer"><span className="linkedin-mark" aria-hidden="true">in</span> LinkedIn <ArrowUpRight size={14}/></a>
                 <a href={"mailto:" + site.email}><Mail size={16}/> Email <ArrowUpRight size={14}/></a>
-                <button type="button" onClick={printResume}><FileText size={16}/> Résumé <ArrowUpRight size={14}/></button>
+                <a href={site.cv} download="Gilbert-Muhire-CV.pdf"><FileText size={16}/> Download CV <ArrowUpRight size={14}/></a>
               </div>
             </div>
           </Reveal>
