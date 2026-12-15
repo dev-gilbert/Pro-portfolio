@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import StatusBadge from "./StatusBadge";
+import { isNightOwl, localTime } from "../lib/nightOwl";
 
 /**
  * Opening sequence, shown once per browser session (skipped for reduced motion).
@@ -19,6 +20,7 @@ export default function Intro({ onReveal }: { onReveal: () => void }) {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
   const left = useRef(false);
+  const [owl] = useState(() => (isNightOwl() ? localTime() : null));
 
   const leave = () => {
     if (left.current) return;
@@ -115,7 +117,7 @@ export default function Intro({ onReveal }: { onReveal: () => void }) {
         <AnimatePresence>
           {last && !leaving && (
             <motion.p className="intro-translate" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              “HELLO” IN KINYARWANDA — FROM KIGALI, RWANDA
+              {owl ? `HELLO, NIGHT OWL — IT’S ${owl.toUpperCase()} WHERE YOU ARE` : "“HELLO” IN KINYARWANDA — FROM KIGALI, RWANDA"}
             </motion.p>
           )}
         </AnimatePresence>

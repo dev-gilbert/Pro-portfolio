@@ -15,6 +15,7 @@ import { useTheme } from "./hooks/useTheme";
 import { Cursor, Marquee, Counter, BackToTop, skipIntro } from "./components/Extras";
 import Intro from "./components/Intro";
 import StatusBadge from "./components/StatusBadge";
+import NightOwl from "./components/NightOwl";
 import Eyes, { PeekEyes } from "./components/Eyes";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import Reveal from "./components/Reveal";
@@ -313,7 +314,7 @@ function Portfolio() {
         <section className="hero section-wrap" id="home" ref={heroRef} aria-label="Introduction">
           <Hills />
           <div className="hero-meta">
-            <StatusBadge href="#contact" className="hero-status" />
+            <span className="hero-badges"><StatusBadge href="#contact" className="hero-status" /><NightOwl /></span>
             <span>KIGALI <KigaliClock /> <span className="meta-cross" aria-hidden="true">✳</span> {t.hero.working}</span>
           </div>
           <motion.div className="hero-title-wrap" style={{ y: titleY, opacity: heroFade }}>

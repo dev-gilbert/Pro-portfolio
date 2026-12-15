@@ -335,3 +335,12 @@ export const archive: ArchiveItem[] = [
 
 /** Kigali hours when I usually answer messages (24h clock), Monday–Friday plus Saturday morning. */
 export const hours = { tz: "Africa/Kigali", start: 8, end: 20, days: [1, 2, 3, 4, 5], saturdayEnd: 13 };
+
+/* ───────────────────────── Night owl ───────────────────────── */
+
+/**
+ * Visitors whose own clock is between `from` and `to` (24h, `to` not included) get a
+ * "Hello, night owl" greeting. It can wrap past midnight, e.g. from: 22, to: 5.
+ * Preview any time with ?nightowl on the URL.
+ */
+export const nightOwl = { enabled: true, from: 0, to: 4 };
