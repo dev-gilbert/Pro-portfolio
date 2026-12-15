@@ -267,9 +267,11 @@ export const testimonials: Testimonial[] = [
 /* ───────────────────────── Recently shipped (GitHub) ───────────────────────── */
 
 /**
- * Pick what "Recently shipped" shows: add the topic `portfolio` to a repo on GitHub
- * (repo page → ⚙ next to About → Topics). If at least one repo has it, only tagged repos
- * appear; otherwise the latest pushed repos do, minus the ones below.
+ * "Recently shipped" is opt-in: a new repo never appears on its own.
+ * - Show a repo: add the topic `portfolio` to it on GitHub (repo page → ⚙ next to About → Topics).
+ *   Once any repo has the topic, only tagged repos are shown. Until then, the repos listed in
+ *   `archive` below are shown.
+ * - Hide a repo everywhere on this site (cards and archive): add its name to GH_HIDE.
  */
 export const GH_TOPIC = "portfolio";
 export const GH_HIDE = ["dev-gilbert", "Pro-portfolio", "My_Portfolio", "portfolio"];

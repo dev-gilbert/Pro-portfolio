@@ -58,7 +58,7 @@ All in `src/data.ts`:
 
 - **Now** (`now`): change the lines and set `updated` to today's date whenever something changes. The site shows "Updated N days ago".
 - **Archive** (`archive`): one entry per thing you've built, newest first. Entries with a `repo` pick up the GitHub description, or the first paragraph of the README, automatically.
-- **Recently shipped** (`GH_TOPIC`, `GH_HIDE`): add the topic `portfolio` to a repo on GitHub (repo page → ⚙ next to About → Topics) to choose what's shown. Tagged repos not in the archive are added to it automatically.
+- **Recently shipped** (`GH_TOPIC`, `GH_HIDE`): opt-in, so new repos never appear by themselves. Add the topic `portfolio` to a repo on GitHub (repo page → ⚙ next to About → Topics) to show it; once any repo has the topic, only tagged repos are shown (until then, the repos in `archive`). Add a repo name to `GH_HIDE` to keep it off the site entirely. Tagged repos not in the archive are added to it automatically.
 - **Working hours** (`hours`): Kigali hours used for the "I'll reply tomorrow morning" line on the contact section.
 
 Generated on every deploy: `/rss.xml` (notes feed), `/archive` (crawlable page), `sitemap.xml`. The contributions grid is read from GitHub by `api/contributions.js` and cached for 6 hours.
