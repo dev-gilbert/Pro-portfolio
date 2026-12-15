@@ -17,6 +17,8 @@ type Item = { title: string; body: string };
 type Dict = {
   nav: { work: string; services: string; about: string; experience: string; stack: string; notes: string; talk: string; faq: string; contact: string };
   status: string;
+  nightOwl: string;
+  forYou: string;
   hero: { eyebrow: string; line1: string; line2: string; working: string; intro: string; work: string; resume: string; scroll: string; explore: string };
   work: { eyebrow: string; title: string; aside: string; footer: string; more: string; github: string; archive: string };
   services: { eyebrow: string; title: string; aside: string; items: Item[] };
@@ -36,6 +38,8 @@ type Dict = {
 const en: Dict = {
   nav: { work: "Work", services: "Services", about: "About", experience: "Experience", stack: "Stack", notes: "Notes", talk: "Let’s talk", faq: "FAQ", contact: "Contact" },
   status: "Open to new roles",
+  nightOwl: "Hello, night owl",
+  forYou: "for you",
   hero: {
     eyebrow: "SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER", line1: "HELLO,", line2: "WORLD", working: "WORKING EVERYWHERE",
     intro: "I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.",
@@ -93,6 +97,8 @@ const en: Dict = {
 const rw: Dict = {
   nav: { work: "Imishinga", services: "Serivisi", about: "Ibyanjye", experience: "Uburambe", stack: "Ikoranabuhanga", notes: "Inyandiko", talk: "Tuvugane", faq: "Ibibazo", contact: "Twandikire" },
   status: "Niteguye akazi gashya",
+  nightOwl: "Hello, night owl", // TODO: Kinyarwanda wording
+  forYou: "iwawe",
   hero: {
     eyebrow: "INJENIYERI WA POROGARAMU · UWUBAKA · UTEKEREZA KURI SISITEMU", line1: "MURAHO,", line2: "ISI", working: "NKORANA N’ABO AHO BARI HOSE",
     intro: "Ndi Gilbert, injeniyeri wa porogaramu uhindura ibibazo bikomeye mo ibicuruzwa by’ingirakamaro, sisitemu zizewe n’ubunararibonye bwa digitale bwatekerejweho neza.",
@@ -150,6 +156,8 @@ const rw: Dict = {
 const fr: Dict = {
   nav: { work: "Projets", services: "Services", about: "À propos", experience: "Parcours", stack: "Stack", notes: "Notes", talk: "Parlons-en", faq: "FAQ", contact: "Contact" },
   status: "Ouvert à de nouveaux postes",
+  nightOwl: "Salut, oiseau de nuit",
+  forYou: "chez vous",
   hero: {
     eyebrow: "INGÉNIEUR LOGICIEL · BÂTISSEUR · PENSÉE SYSTÈME", line1: "BONJOUR,", line2: "LE MONDE", working: "EN REMOTE, PARTOUT",
     intro: "Je suis Gilbert, ingénieur logiciel : je transforme des problèmes complexes en produits utiles, en systèmes fiables et en expériences numériques soignées.",
