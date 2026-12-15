@@ -18,7 +18,7 @@ import Reveal from "./components/Reveal";
 import GitHubActivity from "./components/GitHubActivity";
 import { Experience, Faq, Process, Resume, Services, Stack } from "./components/Sections";
 import { ToastProvider, useCopy } from "./components/Toast";
-import { projects, site, skillCount, type Project } from "./data";
+import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } from "./data";
 
 // Only needed after interaction: keep them out of the initial bundle.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
@@ -97,7 +97,7 @@ const setProjectUrl = (slug: string | null, mode: "push" | "replace") => {
   history[mode === "push" ? "pushState" : "replaceState"]({ cs: !!slug }, "", url.pathname + url.search + url.hash);
 };
 
-const openResume = () => window.open(site.cv, "_blank", "noopener");
+const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
 const NAV = [
   { id: "work", label: "Work", count: String(projects.length).padStart(2, "0") },
@@ -220,7 +220,7 @@ function Portfolio() {
               <p className="hero-intro">I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.</p>
               <div className="hero-ctas">
                 <a href="#work" className="hero-cta primary">See my work <ArrowDown size={15} /></a>
-                <a className="hero-cta" href={site.cv} target="_blank" rel="noreferrer"><FileText size={15} /> Résumé</a>
+                <a className="hero-cta" href={cvUrl()} target="_blank" rel="noreferrer"><FileText size={15} /> Résumé</a>
               </div>
             </div>
             <Magnetic><a href="#work" className="round-link" aria-label="Explore selected work"><ArrowDown size={21}/></a></Magnetic>
@@ -265,8 +265,8 @@ function Portfolio() {
             <div className="about-content">
               <h2 id="about-title">I care about the <i>whole system.</i></h2>
               <p className="about-lead">Not just shipping code. Understanding the problem, designing the right solution, and making sure it keeps working long after launch.</p>
-              <p className="about-copy">I’m a software engineer with 4+ years building, integrating, deploying and supporting systems across fintech, payments, e-commerce, ERP and POS. My work moves between backend services, APIs, databases, cloud infrastructure and the user experience that ties everything together, from first requirements to production support. I hold a BSc in Software Engineering (AUCA) and an Advanced Diploma in IT (IPRC Kigali).</p>
-              <div className="stat-row"><Counter to={4} suffix="+" label="YEARS SHIPPING" /><Counter to={projects.length} label="PRODUCTS BUILT" /><Counter to={skillCount} label="TECHNOLOGIES" /></div>
+              <p className="about-copy">I’m a software engineer with {yearsOfExperience()}+ years building, integrating, deploying and supporting systems across fintech, payments, e-commerce, ERP and POS. My work moves between backend services, APIs, databases, cloud infrastructure and the user experience that ties everything together, from first requirements to production support. I hold a BSc in Software Engineering (AUCA) and an Advanced Diploma in IT (IPRC Kigali).</p>
+              <div className="stat-row"><Counter to={yearsOfExperience()} suffix="+" label="YEARS SHIPPING" /><Counter to={site.productsBuilt} suffix="+" label="PRODUCTS BUILT" /><Counter to={skillCount} label="TECHNOLOGIES" /></div>
               <div className="about-facts">
                 <div><span>01</span><strong>Product-minded</strong><p>Start with the real problem. Build what matters.</p></div>
                 <div><span>02</span><strong>Infrastructure-aware</strong><p>Reliable systems are part of the product.</p></div>
@@ -305,7 +305,7 @@ function Portfolio() {
                 <a href={site.github} target="_blank" rel="noreferrer"><Code2 size={16}/> GitHub <ArrowUpRight size={14}/></a>
                 <a href={site.linkedin} target="_blank" rel="noreferrer"><span className="linkedin-mark" aria-hidden="true">in</span> LinkedIn <ArrowUpRight size={14}/></a>
                 <a href={"mailto:" + site.email}><Mail size={16}/> Email <ArrowUpRight size={14}/></a>
-                <a href={site.cv} download="Gilbert-Muhire-CV.pdf"><FileText size={16}/> Download CV <ArrowUpRight size={14}/></a>
+                <a href={cvUrl()} download="Gilbert-Muhire-CV.pdf"><FileText size={16}/> Download CV <ArrowUpRight size={14}/></a>
               </div>
             </div>
           </Reveal>

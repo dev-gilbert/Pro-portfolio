@@ -14,6 +14,25 @@ export const site = {
   location: "Kigali, Rwanda",
   status: "Open to new roles",
   cv: "/Gilbert-Muhire-CV.pdf",
+  /** Experience is counted in calendar years from here: 2026 → 4+, 2027 → 5+ (Kigali time). */
+  careerStartYear: 2022,
+  productsBuilt: 10,
+};
+
+/** Current year in Kigali, so the count flips at midnight on 1 January Rwanda time. */
+export const kigaliYear = () => Number(new Intl.DateTimeFormat("en", { timeZone: "Africa/Kigali", year: "numeric" }).format(new Date()));
+
+/** "4" in 2026, "5" in 2027, and so on. Shown as "4+". */
+export const yearsOfExperience = () => kigaliYear() - site.careerStartYear;
+
+/**
+ * The CV PDF for the current experience count. Pre-built copies live in public/cv/
+ * (Gilbert-Muhire-CV-4.pdf, -5.pdf, ...); the newest one is used once the list runs out.
+ */
+export const CV_YEARS = [4, 5, 6, 7, 8, 9];
+export const cvUrl = () => {
+  const y = Math.min(Math.max(yearsOfExperience(), CV_YEARS[0]), CV_YEARS[CV_YEARS.length - 1]);
+  return `/cv/Gilbert-Muhire-CV-${y}.pdf`;
 };
 
 export type Project = {
