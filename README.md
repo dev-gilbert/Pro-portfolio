@@ -70,6 +70,8 @@ Press <kbd>`</kbd> on the site to open the terminal, then:
 ```
 admin hide MedHub      # hide a repo from Recently shipped and the archive (a GitHub URL works too)
 admin show MedHub      # undo
+admin hide all         # hide every repo, including ones you create later
+admin show all         # make everything visible again (also clears single hides)
 admin hidden           # list what's hidden
 admin logout           # forget the password in this tab
 ```

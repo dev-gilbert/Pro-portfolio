@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
 import { archive, GH_HIDE, GH_TOPIC, HOME_TITLE, site, type ArchiveItem } from "../data";
-import { addSummaries, describe, HIDDEN_EVENT, hiddenRepos, loadGitHub, repoUrl, saveGitHub, type Repo } from "../lib/github";
+import { addSummaries, describe, HIDDEN_EVENT, hiddenRepos, isHidden, loadGitHub, repoUrl, saveGitHub, type Repo } from "../lib/github";
 
 const EXPAND = [0.76, 0, 0.24, 1] as const;
 const FULL = "inset(0px 0px 0px 0px round 0px)";
@@ -15,7 +15,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\
 function extraFromTopics(repos: Repo[], hidden: Set<string>): ArchiveItem[] {
   const listed = new Set(archive.map((a) => a.repo?.toLowerCase()));
   return repos
-    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()) && !hidden.has(r.name.toLowerCase()))
+    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()) && !isHidden(hidden, r.name))
     .map((r) => ({ name: r.name.replace(/[-_]+/g, " "), year: r.created_at.slice(0, 4), kind: "Open source" as const, tech: r.language ? [r.language] : [], repo: r.name, link: r.homepage || undefined }));
 }
 
@@ -62,7 +62,7 @@ export default function Archive({ onClose }: { onClose: () => void }) {
   }, []);
 
   // GH_HIDE applies straight away; the terminal's list once GitHub has loaded.
-  const all = useMemo(() => [...archive, ...extra].filter((a) => !a.repo || !(hidden.size ? hidden : new Set(GH_HIDE.map((h) => h.toLowerCase()))).has(a.repo.toLowerCase())), [extra, hidden]);
+  const all = useMemo(() => [...archive, ...extra].filter((a) => !a.repo || !isHidden(hidden.size ? hidden : new Set(GH_HIDE.map((h) => h.toLowerCase())), a.repo)), [extra, hidden]);
   const rows = kind === "All" ? all : all.filter((a) => a.kind === kind);
   const count = (k: Kind) => (k === "All" ? all.length : all.filter((a) => a.kind === k).length);
 
