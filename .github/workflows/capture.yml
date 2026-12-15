@@ -1,0 +1,45 @@
+name: Capture product footage
+
+# Takes real screenshots and a short screen recording of zebracode.app and swiftmarket.app
+# and commits them to public/work/. Run it again from the Actions tab whenever the sites change.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/capture.mjs
+      - .github/workflows/capture.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: capture-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright (outside the project, so package.json is untouched)
+        run: |
+          mkdir -p /tmp/cap && cd /tmp/cap
+          npm init -y >/dev/null
+          npm install playwright@1 >/dev/null
+          npx playwright install --with-deps chromium
+          cp "$GITHUB_WORKSPACE/scripts/capture.mjs" /tmp/cap/
+          sudo apt-get install -y ffmpeg >/dev/null || true
+      - name: Capture
+        run: cd /tmp/cap && node capture.mjs "$GITHUB_WORKSPACE/public/work"
+      - name: Commit footage
+        run: |
+          git config user.name "portfolio-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/work
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update product footage (zebracode.app, swiftmarket.app)"
+          git push

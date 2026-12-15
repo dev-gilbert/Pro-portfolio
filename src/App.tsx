@@ -201,6 +201,7 @@ function Portfolio() {
     })),
     ...notes.map((n, i) => ({ id: "note-" + n.slug, label: "Read: " + n.title, hint: "Note", run: () => openNote(i) })),
     ...(site.booking ? [{ id: "book", label: "Book a 15-minute call", hint: "Calendar", run: () => window.open(site.booking, "_blank", "noopener") }] : []),
+    ...(site.bookingLong ? [{ id: "book-long", label: "Book a 30-minute call", hint: "Calendar", run: () => window.open(site.bookingLong, "_blank", "noopener") }] : []),
     ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i) })),
     { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },

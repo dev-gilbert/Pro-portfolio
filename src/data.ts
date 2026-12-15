@@ -18,7 +18,8 @@ export const site = {
   careerStartYear: 2022,
   productsBuilt: 10,
   /** Your Cal.com (or similar) booking link, e.g. "https://cal.com/gilbert-muhire/15min". Empty = button hidden. */
-  booking: "",
+  booking: "https://cal.com/muhire-gilbert-qh8fch/15min",
+  bookingLong: "https://cal.com/muhire-gilbert-qh8fch/30min",
 };
 
 /** Current year in Kigali, so the count flips at midnight on 1 January Rwanda time. */
@@ -227,5 +228,26 @@ export const faq = [
  *   { quote: "Gilbert ...", name: "Muheto Hodal", role: "System Manager", org: "ZebraCode" },
  *   { quote: "...", name: "Name withheld", role: "Colleague", org: "Algorithm Inc." },
  */
-export type Testimonial = { quote: string; name: string; role: string; org: string };
-export const testimonials: Testimonial[] = [];
+export type Testimonial = { quote: string; name: string; role: string; org: string; context: string };
+export const testimonials: Testimonial[] = [
+  {
+    quote: "I worked with Gilbert within the Ishyiga POS and ERP ecosystem, where he contributed to improving how businesses handled digital payments. Before the UrubutoPay integration, payment collection and confirmation involved manual processes. Gilbert's implementation introduced automated payment verification and transaction confirmation, allowing payments made through UrubutoPay to be reflected in the POS/ERP workflow without requiring the same manual collection and confirmation steps. This also made reconciliation easier and improved the overall payment experience for businesses. His contribution demonstrated how well-designed software integrations can solve real operational challenges.",
+    name: "Yvan Uwumukiza", role: "Software Developer · POS & ERP", org: "Ishyiga", context: "Algorithm Inc. / Ishyiga Software",
+  },
+  {
+    quote: "I collaborated with Gilbert on the software integration between UrubutoPay and Ishyiga POS/ERP. He demonstrated a hands-on approach to understanding the payment API documentation, implementing the integration and validating transaction flows. Our technical collaboration involved working through integration requirements and ensuring that payment statuses could be properly verified and communicated between the systems. His focus on reliable transaction handling and practical implementation helped deliver a smoother, more automated payment experience for businesses using the platform.",
+    name: "Gratien", role: "Software / Technical collaboration", org: "BK TechHouse", context: "UrubutoPay × Ishyiga integration",
+  },
+  {
+    quote: "I had the opportunity to work with Gilbert during the collaboration between BK TechHouse and Algorithm Inc. to bring UrubutoPay into the Ishyiga POS and ERP ecosystem. Throughout this engagement, Gilbert was actively involved in the technical discussions and implementation process, helping bridge the requirements between the two platforms. I appreciated his collaborative approach, responsiveness and willingness to work through challenges to move the integration forward. His contribution helped turn a business partnership into a practical payment solution for businesses.",
+    name: "Kevin", role: "Business collaboration · Partnership coordination", org: "BK TechHouse", context: "UrubutoPay × Ishyiga integration",
+  },
+  {
+    quote: "I've had the opportunity to work with Gilbert on projects at ZEBRACODE, where he has demonstrated a strong commitment to software engineering and problem-solving. He approaches challenges with a practical mindset, takes ownership of his responsibilities and works collaboratively to turn ideas and requirements into functional solutions. His ability to understand technical challenges and contribute to building reliable software makes him a valuable teammate.",
+    name: "Muheto Hodal", role: "System Manager", org: "ZEBRACODE", context: "ZEBRACODE team",
+  },
+  {
+    quote: "Working with Gilbert has been a valuable experience, particularly in seeing how he translates product ideas and requirements into practical software solutions. He understands the importance of collaboration between design and engineering and is willing to engage in discussions that improve the overall product experience. His technical knowledge, openness to feedback and focus on delivering functional solutions make collaboration productive.",
+    name: "Hakizimana Pascal", role: "UI/UX Designer", org: "ZEBRACODE", context: "ZEBRACODE team",
+  },
+];

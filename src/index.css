@@ -621,11 +621,20 @@ html.intro-lock .eyes-free{visibility:hidden}
 @media(max-width:900px){.case-team>div{grid-template-columns:1fr}}
 
 /* Testimonials */
-.testimonials{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.testimonial{padding:28px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.testimonial blockquote{margin:0;font-family:Georgia,serif;font-size:21px;line-height:1.45;letter-spacing:-.02em}
-.testimonial p{margin:0;display:flex;flex-direction:column;gap:4px}
-.testimonial span{font:10px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.testimonials{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.testimonial{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:34px 30px 26px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 2%,transparent);transition:border-color .35s,transform .35s}
+.testimonial:hover{border-color:var(--acid);transform:translateY(-3px)}
+.testimonial.is-featured{grid-column:1/-1;padding:44px 40px 32px}
+.testimonial.is-featured blockquote{font-size:clamp(20px,2vw,26px)}
+.quote-mark{position:absolute;top:-6px;right:22px;font-family:Georgia,serif;font-size:110px;line-height:1;color:var(--accent-ink);opacity:.35}
+.testimonial blockquote{margin:0 0 26px;font-family:Georgia,serif;font-size:17px;line-height:1.6;letter-spacing:-.01em}
+.testimonial .figcap{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:18px}
+.testimonial .team-avatar{width:40px;height:40px;font-size:13px}
+.testimonial .who{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.testimonial .who strong{font-size:14px;letter-spacing:-.02em}
+.testimonial .who span,.testimonial .org small{font:9px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.testimonial .org{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);text-align:right}
+@media(max-width:900px){.testimonials{grid-template-columns:1fr}.testimonial.is-featured{padding:34px 26px 24px}.testimonial .figcap{flex-wrap:wrap}.testimonial .org{align-items:flex-start;text-align:left;width:100%}}
 
 /* Book a call */
 .book-call{display:inline-flex;align-items:center;gap:8px}

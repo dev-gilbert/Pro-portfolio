@@ -35,17 +35,24 @@ export function Notes({ onOpen }: { onOpen: (i: number) => void }) {
 
 /** Real testimonials only; renders nothing until data.ts has some. */
 export function Testimonials() {
+  const { t } = useI18n();
   if (!testimonials.length) return null;
   return (
     <section className="testimonials-section section-wrap" id="testimonials" aria-labelledby="testimonials-title">
       <Reveal className="section-heading">
-        <div><p className="eyebrow">KIND WORDS</p><h2 id="testimonials-title">What people <i>say.</i></h2></div>
+        <div><p className="eyebrow">{t.kind.eyebrow}</p><h2 id="testimonials-title"><Rich text={t.kind.title} /></h2>{t.kind.english && <p className="lang-note">{t.kind.english}</p>}</div>
+        <p className="section-aside"><Rich text={t.kind.aside} /></p>
       </Reveal>
       <div className="testimonials">
-        {testimonials.map((t, i) => (
-          <Reveal key={t.name + i} delay={i * 0.08} className="testimonial">
-            <blockquote>“{t.quote}”</blockquote>
-            <p><strong>{t.name}</strong><span>{t.role} · {t.org}</span></p>
+        {testimonials.map((q, i) => (
+          <Reveal key={q.name} delay={(i % 2) * 0.08} className={"testimonial" + (i === 0 ? " is-featured" : "")}>
+            <span className="quote-mark" aria-hidden="true">“</span>
+            <blockquote>{q.quote}</blockquote>
+            <div className="figcap">
+              <span className="team-avatar" aria-hidden="true">{q.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+              <span className="who"><strong>{q.name}</strong><span>{q.role}</span></span>
+              <span className="org">{q.org}<small>{q.context}</small></span>
+            </div>
           </Reveal>
         ))}
       </div>

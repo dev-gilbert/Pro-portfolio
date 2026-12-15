@@ -26,6 +26,7 @@ type Dict = {
   stack: { eyebrow: string; title: string; aside: string };
   oss: { title: string; aside: string };
   notes: { eyebrow: string; title: string; aside: string; read: string; english: string };
+  kind: { eyebrow: string; title: string; aside: string; english: string };
   faq: { eyebrow: string; title: string; items: QA[] };
   contact: { eyebrow: string; open: string; title: string; text: string; cv: string; book: string; copy: string };
   form: { name: string; email: string; message: string; send: string; sending: string; again: string; sent: string };
@@ -73,6 +74,7 @@ const en: Dict = {
   },
   stack: { eyebrow: "TOOLS OF THE TRADE", title: "Good tools.\n*Better questions.*", aside: "I choose technology to fit the problem, not the other way around." },
   oss: { title: "Recently *shipped.*", aside: "Pulled live from GitHub.\nWhat I’ve been pushing lately." },
+  kind: { eyebrow: "KIND WORDS", title: "What people *say.*", aside: "From teammates at ZEBRACODE, Ishyiga\nand partners at BK TechHouse.", english: "" },
   notes: { eyebrow: "NOTES / FROM THE FIELD", title: "Problems I’ve *solved.*", aside: "Payments, compliance and commerce\nin Rwanda, written down.", read: "read", english: "" },
   faq: {
     eyebrow: "GOOD TO KNOW", title: "Questions,\n*answered.*",
@@ -129,6 +131,7 @@ const rw: Dict = {
   },
   stack: { eyebrow: "IBIKORESHO BY’AKAZI", title: "Ibikoresho byiza.\n*Ibibazo byiza kurushaho.*", aside: "Mpitamo ikoranabuhanga rijyanye n’ikibazo, si ikibazo kijyanye n’ikoranabuhanga." },
   oss: { title: "Ibyo natanze *vuba.*", aside: "Bivuye kuri GitHub ako kanya.\nIbyo maze iminsi nshyiraho." },
+  kind: { eyebrow: "AMAGAMBO MEZA", title: "Icyo abantu *bavuga.*", aside: "Bagenzi banjye bo muri ZEBRACODE, Ishyiga\nn’abafatanyabikorwa bo muri BK TechHouse.", english: "Ubuhamya buri mu Cyongereza." },
   notes: { eyebrow: "INYANDIKO / BIVUYE MU KAZI", title: "Ibibazo *nakemuye.*", aside: "Kwishyura, kubahiriza amategeko n’ubucuruzi\nmu Rwanda, byanditswe.", read: "gusoma", english: "Inyandiko ziri mu Cyongereza." },
   faq: {
     eyebrow: "BYIZA KUMENYA", title: "Ibibazo\n*n’ibisubizo.*",
@@ -185,6 +188,7 @@ const fr: Dict = {
   },
   stack: { eyebrow: "LES OUTILS DU MÉTIER", title: "De bons outils.\n*De meilleures questions.*", aside: "Je choisis la technologie en fonction du problème, pas l’inverse." },
   oss: { title: "Livré *récemment.*", aside: "En direct de GitHub.\nCe que j’ai publié dernièrement." },
+  kind: { eyebrow: "ILS EN PARLENT", title: "Ce qu’ils *disent.*", aside: "Des collègues de ZEBRACODE et d’Ishyiga\net des partenaires de BK TechHouse.", english: "Les témoignages sont en anglais." },
   notes: { eyebrow: "NOTES / DU TERRAIN", title: "Problèmes *résolus.*", aside: "Paiements, conformité et commerce\nau Rwanda, par écrit.", read: "de lecture", english: "Les notes sont en anglais." },
   faq: {
     eyebrow: "BON À SAVOIR", title: "Vos questions,\n*mes réponses.*",

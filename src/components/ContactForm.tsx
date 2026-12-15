@@ -6,7 +6,9 @@ import { site } from "../data";
 import { useI18n } from "../i18n";
 
 const EMAIL = site.email;
-const KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
+// Web3Forms access keys are public by design (they always end up in the browser bundle).
+// The env var wins if set in Vercel; otherwise this key sends messages to muhiregilbert27@gmail.com.
+const KEY = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) || "d47507ec-0400-4760-85dc-b37d74d6f759";
 type Status = "idle" | "sending" | "sent" | "error";
 
 export default function ContactForm() {
