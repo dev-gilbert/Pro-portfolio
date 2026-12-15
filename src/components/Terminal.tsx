@@ -19,7 +19,7 @@ export type TerminalActions = {
 };
 
 type Line = { kind: "in" | "out" | "err" | "ok"; text: ReactNode };
-type AdminAction = { action: "hide" | "show" | "list"; repo?: string };
+type AdminAction = { action: "hide" | "show" | "list" | "hide-all" | "show-all"; repo?: string };
 
 /** Kept in memory for this tab only (never written to storage). */
 const adminPassword: { current: string | null } = { current: null };
@@ -32,7 +32,7 @@ async function admin(password: string, body: AdminAction) {
     body: JSON.stringify(body),
   });
   const data = await r.json().catch(() => ({}));
-  return { status: r.status, data: data as { names?: string[]; hidden?: string[]; error?: string } };
+  return { status: r.status, data: data as { all?: boolean; names?: string[]; hidden?: string[]; error?: string } };
 }
 
 const COMMANDS = ["help", "whoami", "ls", "projects", "open", "notes", "read", "cv", "hire", "contact", "email", "book", "socials", "stack", "experience", "date", "theme", "lang", "sound", "eyes", "konami", "coffee", "echo", "clear", "exit", "sudo"];
@@ -168,9 +168,10 @@ export default function Terminal(a: TerminalActions) {
         const [sub, name] = [args[0]?.toLowerCase(), args[1]];
         if (sub === "logout") { password.current = null; return [ok("Logged out of admin.")]; }
         const act: AdminAction | null =
-          (sub === "hide" || sub === "show") && name ? { action: sub, repo: name.replace(/^.*github\.com\/[^/]+\//, "").replace(/\/$/, "") }
+          (sub === "hide" || sub === "show") && /^(all|--all|\*)$/i.test(name ?? "") ? { action: sub === "hide" ? "hide-all" : "show-all" }
+          : (sub === "hide" || sub === "show") && name ? { action: sub, repo: name.replace(/^.*github\.com\/[^/]+\//, "").replace(/\/$/, "") }
           : sub === "hidden" || sub === "list" ? { action: "list" } : null;
-        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hidden        list hidden repos", "admin logout        forget the password");
+        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hide all      hide every repo, including future ones", "admin show all      show everything again", "admin hidden        list hidden repos", "admin logout        forget the password");
         if (password.current) { void doAdmin(act, password.current); return []; }
         setTimeout(() => setAskPassword(act), 0);
         return out("Admin access needed.");
@@ -199,11 +200,14 @@ export default function Terminal(a: TerminalActions) {
       if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
       if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }
       password.current = pw;
-      if (data.hidden) setHiddenHashes(data.hidden);
+      if (data.hidden) setHiddenHashes(data.hidden, !!data.all);
       const names = data.names ?? [];
       if (act.action === "hide") print(ok(`✔ ${act.repo} is hidden from the site.`));
       if (act.action === "show") print(ok(`✔ ${act.repo} can be shown again (if it's tagged or in the archive).`));
-      print(...out(names.length ? `hidden: ${names.join(", ")}` : "No repos are hidden from the terminal."));
+      if (act.action === "hide-all") print(ok("✔ Every repo is hidden, including ones you create later. `admin show all` to undo."));
+      if (act.action === "show-all") print(ok("✔ Everything is visible again (repos that are tagged or in the archive)."));
+      if (data.all && act.action !== "hide-all") print(...out("hide all is ON: every repo is hidden. `admin show all` to undo."));
+      else if (!data.all || names.length) print(...out(names.length ? `hidden${data.all ? " individually" : ""}: ${names.join(", ")}` : "No repos are hidden from the terminal."));
     } catch {
       print(err("Couldn't reach the server. Check your connection."));
     } finally {
