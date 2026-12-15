@@ -80,7 +80,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <motion.p className="case-lead" {...fade(0.1)}>{project.description}</motion.p>
         <motion.div className="case-meta" {...fade(0.15)}>
           <div><small>ROLE</small><b>{project.role}</b></div>
-          <div><small>YEAR</small><b>{project.year}</b></div>
+          <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year}</b></div>
           <div><small>STACK</small><b>{project.tags.join(" · ")}</b></div>
         </motion.div>
         <motion.div layoutId={"art-" + project.slug} className={"project-art case-art " + project.className} aria-hidden="true">{visual}</motion.div>
@@ -93,7 +93,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         </motion.ul>
         <div className="case-foot">
           <div className="case-actions">
-            <a className="case-link" href={project.link} target="_blank" rel="noreferrer">VIEW ON GITHUB <ArrowUpRight size={15} /></a>
+            <a className="case-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={15} /></a>
             <button className="case-link case-share" onClick={() => copy(`${site.url}/?project=${project.slug}`, "Link to case study copied")}>
               COPY LINK <Link2 size={15} />
             </button>

@@ -13,6 +13,7 @@ export const site = {
   linkedin: "https://linkedin.com/in/gilbert-muhire",
   location: "Kigali, Rwanda",
   status: "Open to new roles",
+  cv: "/Gilbert-Muhire-CV.pdf",
 };
 
 export type Project = {
@@ -25,77 +26,77 @@ export type Project = {
   highlights: string[];
   type: string;
   year: string;
+  status?: string;
   description: string;
   tags: string[];
   className: string;
-  visual: "search" | "compliance" | "cloud" | "footprint";
+  visual: "studio" | "commerce" | "cloud";
   link: string;
+  linkLabel: string;
 };
 
 export const projects: Project[] = [
   {
-    slug: "ihute",
+    slug: "zebracode",
     number: "01",
-    name: "IHUTE",
-    role: "Product engineer",
-    problem: "People shop by searching and asking, but most marketplaces force them to browse endless categories. Local sellers are hard to find.",
-    approach: "Built the experience around search first: type or speak what you need, surface nearby sellers, and keep ordering and payment in the same flow.",
-    highlights: ["Search-first discovery instead of category browsing", "Nearby-seller results for local shopping", "Integrated payments and ordering flow"],
-    type: "Search-led commerce",
+    name: "ZebraCode",
+    role: "Engineering & product",
+    problem: "Businesses in Rwanda and beyond need websites, apps and software they can rely on, and people need practical ways to build digital skills, adopt AI and reach opportunities abroad. Usually that means juggling several different providers.",
+    approach: "ZebraCode brings it together as one Kigali-based team: thirteen services from web, mobile and custom software to UI/UX, digital marketing, AI training and study-abroad support, plus an Academy with six practical courses and its own flagship product, SwiftMarket.",
+    highlights: ["13 services delivered by one team", "ZEBRACODE Academy with 6 courses in development, design, marketing and AI", "Six-step process from discovery to launch and long-term support"],
+    type: "Digital products & technology studio",
     year: "2026",
-    description: "A marketplace built around how people actually shop: search, speak, discover nearby sellers, and order.",
-    tags: ["React", "TypeScript", "Commerce", "Payments"],
-    className: "ihute",
-    visual: "search",
-    link: "https://github.com/dev-gilbert",
+    status: "Live",
+    description: "A Kigali technology studio that designs and builds websites, apps and software, and helps people grow digital skills, adopt AI and reach opportunities abroad.",
+    tags: ["Web & mobile", "Software", "UI/UX", "AI training"],
+    className: "zebracode",
+    visual: "studio",
+    link: "https://zebracode.app",
+    linkLabel: "VISIT ZEBRACODE.APP",
   },
   {
-    slug: "compliance-os",
+    slug: "swiftmarket",
     number: "02",
-    name: "Compliance OS",
-    role: "Full-stack engineer",
-    problem: "Growing businesses lose track of regulatory obligations, deadlines and the evidence that proves they were met.",
-    approach: "Designed a workflow-first system: obligations become tasks with owners and due dates, and evidence attaches directly to each requirement.",
-    highlights: ["Obligation tracking with clear status", "Evidence organised per requirement", "Security-conscious API and data model"],
-    type: "Business compliance platform",
+    name: "SwiftMarket",
+    role: "Engineering & product",
+    problem: "Most African merchants already sell online, but across WhatsApp chats, screenshots, manual stock checks, Mobile Money confirmations and phone calls to riders. Orders get lost and there are no central records.",
+    approach: "One commerce platform built for how Africa already does business: a mobile-first storefront, ordering through WhatsApp, Mobile Money as a first-class payment rail, real-time inventory, delivery tracking and an AI assistant that works from the store’s own data.",
+    highlights: [
+      "MTN Mobile Money, Airtel Money, cards and PayPal with automatic reconciliation",
+      "WhatsApp commerce: browse, order and get updates without leaving the chat",
+      "Delivery zones, rider assignment and proof of delivery (photo, OTP or signature)",
+      "Built for low-end Android and 3G: < 2.5s storefront load target",
+    ],
+    type: "Commerce platform for Africa",
     year: "2026",
-    description: "A workflow-first system that helps growing businesses track obligations, organize evidence, and stay ready.",
-    tags: ["FastAPI", "React", "PostgreSQL", "Security"],
-    className: "compliance",
-    visual: "compliance",
-    link: "https://github.com/dev-gilbert/compliance-os",
+    status: "In development · Rwanda pilot",
+    description: "The operating system for commerce in Africa: sell online and through WhatsApp, get paid with Mobile Money, and manage inventory, delivery and customers in one place.",
+    tags: ["Commerce", "Mobile Money", "WhatsApp", "AI"],
+    className: "swiftmarket",
+    visual: "commerce",
+    link: "https://www.swiftmarket.app",
+    linkLabel: "VISIT SWIFTMARKET.APP",
   },
   {
     slug: "cloudguard",
     number: "03",
     name: "CloudGuard",
-    role: "Backend and infrastructure engineer",
-    problem: "Small teams run real infrastructure but lack the visibility large companies get from dedicated platform teams.",
-    approach: "Built a control center that checks server posture, monitors risk signals, and presents them in plain language with clear next steps.",
-    highlights: ["Single view of infrastructure health", "Risk monitoring and review flags", "Automation-friendly for DevOps workflows"],
-    type: "Infrastructure security",
+    role: "Full-stack & infrastructure engineer",
+    problem: "Organisations run real cloud and server infrastructure but lack the visibility and security controls that large companies get from dedicated platform teams.",
+    approach: "Designed CloudGuard Africa as a multi-tenant platform for monitoring and managing infrastructure, working across the frontend, backend, authentication, RBAC, monitoring, audit logging, alerts and a server-agent architecture.",
+    highlights: [
+      "Multi-tenant with tenant isolation and role-based access control",
+      "Cookie-based authentication with MFA and full audit trails",
+      "Server agents for infrastructure posture monitoring and alerts",
+    ],
+    type: "Cloud infrastructure & security",
     year: "2026",
-    description: "A control center for small teams to understand server posture, monitor risks, and manage infrastructure.",
-    tags: ["Python", "Go", "Redis", "DevOps"],
+    description: "A multi-tenant platform for organisations to monitor server posture, manage cloud infrastructure and stay on top of security risks.",
+    tags: ["Next.js", "FastAPI", "PostgreSQL", "Redis", "Celery", "Go"],
     className: "cloudguard",
     visual: "cloud",
     link: "https://github.com/dev-gilbert",
-  },
-  {
-    slug: "digfootprint",
-    number: "04",
-    name: "DigFootPrint",
-    role: "Full-stack engineer",
-    problem: "Digital exposure is scattered across the internet, which makes it hard to see what is public about a person or organisation.",
-    approach: "Explored a security-intelligence concept that gathers external signals and makes them easy to investigate and understand.",
-    highlights: ["Exposure scan concept and data model", "Investigation-friendly presentation", "Security and data-handling first"],
-    type: "Security intelligence",
-    year: "2026",
-    description: "A security intelligence concept focused on making digital exposure easier to investigate and understand.",
-    tags: ["Next.js", "FastAPI", "Security", "Data"],
-    className: "digfootprint",
-    visual: "footprint",
-    link: "https://github.com/dev-gilbert",
+    linkLabel: "VIEW ON GITHUB",
   },
 ];
 
@@ -130,11 +131,12 @@ export const process = [
 ];
 
 export const stack: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["Python", "TypeScript", "JavaScript"] },
-  { group: "Backend", items: ["Node.js", "FastAPI", "API integrations"] },
-  { group: "Frontend", items: ["React", "Next.js"] },
-  { group: "Data", items: ["PostgreSQL", "Redis"] },
-  { group: "Infrastructure", items: ["Docker", "Linux", "AWS", "CI/CD", "Observability", "Infrastructure"] },
+  { group: "Languages", items: ["Python", "TypeScript", "JavaScript", "Java", "C++", "Rust"] },
+  { group: "Backend", items: ["FastAPI", "Node.js", "REST APIs", "API integration", "Authentication", "Celery"] },
+  { group: "Frontend", items: ["React", "Next.js", "HTML", "CSS"] },
+  { group: "Data", items: ["PostgreSQL", "MySQL", "Redis", "PostGIS", "SQLAlchemy"] },
+  { group: "Cloud & DevOps", items: ["AWS", "DigitalOcean", "OVH", "Linux", "Docker", "CI/CD", "Git", "Monitoring"] },
+  { group: "Business systems", items: ["ERP", "POS", "E-commerce", "Payment systems", "Tax reporting integration"] },
 ];
 
 export const skillCount = stack.reduce((n, g) => n + g.items.length, 0);
@@ -145,10 +147,33 @@ export const experience = [
     place: "KIGALI, RWANDA",
     title: "Software Engineer",
     company: "Algorithm Inc. Ltd / Ishyiga Software",
-    body: "Building and improving business software used in day-to-day operations, including POS and ERP workflows, payment integrations, e-commerce experiences, reporting APIs and production infrastructure.",
-    tags: ["Product engineering", "Payments", "Cloud & DevOps"],
+    body: "Build, integrate and deploy production systems for ERP, POS, payments and e-commerce. Contributed to Ishyiga POS/ERP platforms serving 600+ daily active users at 99.9% uptime through peak transaction periods; integrated UrubutoPay for live digital payments and worked on Rwanda Revenue Authority (RRA) integrations for tax reporting. Run infrastructure across DigitalOcean, AWS and OVH, own CI/CD and production support, review code and mentor interns.",
+    tags: ["ERP / POS", "Payments", "RRA integration", "Cloud & DevOps", "Mentoring"],
+  },
+  {
+    date: "EARLIER",
+    place: "KIGALI, RWANDA",
+    title: "Digital Strategy / IT & Customer Support",
+    company: "TimTom Aviation",
+    body: "Supported airline ticketing and customer service operations, from ticket processing to customer communication and sales outreach, and used digital tools to improve workflows and service delivery.",
+    tags: ["Digital operations", "Customer support"],
+  },
+  {
+    date: "EARLIER",
+    place: "KIGALI, RWANDA",
+    title: "IT Support / IT Operations",
+    company: "Innovative Isiine",
+    body: "Supported Microsoft 365, Windows, user accounts, devices, networking and cloud services; wrote documentation, trained users and scripted repetitive IT processes.",
+    tags: ["Microsoft 365", "Networking", "Automation"],
   },
 ];
+
+export const education = [
+  { title: "BSc in Software Engineering", place: "Adventist University of Central Africa (AUCA)", date: "Nov 2026" },
+  { title: "Advanced Diploma in Information Technology", place: "IPRC Kigali", date: "May 2023" },
+];
+
+export const certifications = ["DevOps Advanced Certification — DTP", "Cisco CyberOps Associate — Cisco"];
 
 export const faq = [
   {
