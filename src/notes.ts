@@ -1,6 +1,6 @@
 /**
  * Short write-ups about real engineering problems. Each opens as an article overlay
- * and can be linked directly: /?note=<slug>.
+ * and has its own page at /notes/<slug> (prerendered at build by build/prerender.ts).
  * Block types: { h } heading, { p } paragraph, { ul } bullet list, { quote } pull quote.
  */
 export type Block = { h: string } | { p: string } | { ul: string[] } | { quote: string };

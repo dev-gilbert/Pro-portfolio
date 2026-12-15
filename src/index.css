@@ -677,3 +677,53 @@ html.intro-lock .eyes-free{visibility:hidden}
 .shot-close{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff33;background:#111;color:#f2f1eb;display:grid;place-items:center;cursor:pointer}
 @media(max-width:900px){.shot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.shot-grid{grid-template-columns:1fr}.shot-card{transform:none}}
+
+/* Performance: the aurora used filter:blur(90px) on three large moving layers, which forced
+   the browser to re-blur huge areas every frame. Soft radial gradients look the same and
+   only need cheap transforms. */
+.aurora i{filter:none;background:radial-gradient(closest-side,var(--c),color-mix(in srgb,var(--c) 40%,transparent) 55%,transparent)!important}
+.aurora i:nth-child(1){--c:#4f6b2f;width:64vw;height:64vw;left:-19vw;top:-21vw}
+.aurora i:nth-child(2){--c:#d7f36a;width:54vw;height:54vw;right:-16vw;top:calc(20vh - 8vw)}
+.aurora i:nth-child(3){--c:#2f4d5c;width:50vw;height:50vw;left:22vw;bottom:-24vw}
+.theme-light .aurora i:nth-child(1){--c:#c8dd8a}
+.theme-light .aurora i:nth-child(2){--c:#e5f19d}
+.theme-light .aurora i:nth-child(3){--c:#b8cfc0}
+
+/* Low-power devices (few CPU cores, little memory, data saver): keep the look, drop the motion. */
+.low-power .aurora i,.low-power .grain{animation:none}
+@keyframes drift1{to{transform:translate3d(8vw,6vh,0)}}
+@keyframes drift2{to{transform:translate3d(-9vw,10vh,0)}}
+
+/* Hidden terminal (press `) */
+.term{position:fixed;left:24px;bottom:24px;z-index:450;width:min(620px,calc(100vw - 32px));height:min(400px,60vh);display:flex;flex-direction:column;background:#0b0c0bf2;color:#d9dccf;border:1px solid #2e322c;border-radius:10px;box-shadow:0 30px 80px #000a;font:12.5px/1.6 var(--mono);backdrop-filter:blur(6px)}
+.term-bar{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid #22251f;color:#80857a;font-size:11px}
+.term-bar i{width:10px;height:10px;border-radius:50%;background:#e38d7b}.term-bar i:nth-child(2){background:#d5bf70}.term-bar i:nth-child(3){background:#8cbd7c}
+.term-bar span{flex:1;text-align:center;margin-right:20px}
+.term-bar button{background:none;border:0;color:#80857a;font-size:18px;line-height:1;cursor:pointer}
+.term-body{flex:1;overflow-y:auto;padding:12px 14px 14px}
+.term-body p{margin:0 0 3px;white-space:pre-wrap;word-break:break-word}
+.term-body b{color:#d7f36a;font-weight:500}
+.term-ok{color:#b9f08a}.term-err{color:#ff9b83}.term-out{color:#c9ccbf}
+.term-input{display:flex;gap:8px;align-items:center}
+.term-input input{flex:1;background:none;border:0;outline:none;color:#f2f1eb;font:inherit;caret-color:#d7f36a;padding:0}
+@media(max-width:640px){.term{left:16px;bottom:16px;font-size:11.5px}}
+
+/* Secret Konami theme: lime and black */
+html.konami{--bg:#d7f36a;--fg:#0c0d0a;--line:#0c0d0a2e;--soft:#30351f;--acid:#0c0d0a;--accent-ink:#0c0d0a;--card:#cde862;--card-line:#0c0d0a2e;--live:#0c0d0a}
+html.konami,html.konami body{background:#d7f36a;color:#0c0d0a}
+html.konami .aurora,html.konami .grain{display:none}
+html.konami .hero h1 i,html.konami .section-heading h2 i,html.konami h2 i{color:#0c0d0a;font-style:italic;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
+html.konami .eye{background:#f6f5ee;border-color:#0c0d0a}
+html.konami .pupil{box-shadow:0 0 0 .032em #0c0d0a}
+html.konami .hero-cta.primary,html.konami .nav-contact:hover,html.konami .lang-switch button.is-active{background:#0c0d0a;color:#d7f36a;border-color:#0c0d0a}
+html.konami .contact-section{background:#0c0d0a;color:#d7f36a}
+html.konami .contact-section h2 i{color:#d7f36a}
+html.konami .cursor .cursor-ring{border-color:#0c0d0a;mix-blend-mode:normal}
+html.konami .cursor.has-label .cursor-ring{background:#0c0d0a}
+html.konami .cursor-label{color:#d7f36a}
+html.konami .project-card,html.konami .service-card,html.konami .testimonial{background:#cde862}
+html.konami .hero h1 i{text-decoration:none}
+html.konami .toast{color:#d7f36a}
+html.konami .hero-intro,html.konami .hero-meta,html.konami .hero-index,html.konami .eyebrow,html.konami .section-aside,html.konami .about-copy,html.konami .project-description,html.konami .project-kicker{color:#262a1a}
+html.konami .hero-stamp{background:#0c0d0a;border-color:#0c0d0a;color:#d7f36a}
+html.konami .hero-stamp strong{color:#d7f36a}

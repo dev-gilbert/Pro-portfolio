@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
+import { isLowPower } from "../lib/device";
 
 /**
  * "Land of a thousand hills": stacked contour lines of rolling hills drawn on a canvas.
  * The ridges drift slowly and swell up towards the pointer like a magnet.
  * Pauses when off screen or in a background tab; a single still frame for reduced motion.
  */
-const LINES = 30;
-const STEP = 8; // px between points along a line
+const LINES = isLowPower ? 18 : 30;
+const STEP = isLowPower ? 14 : 8; // px between points along a line
 
 // Smooth deterministic 1D noise from a few sines (cheap and seamless).
 function ridge(x: number, i: number, t: number) {
@@ -31,7 +32,7 @@ export default function Hills() {
     const mouse = { x: -9999, y: -9999, sx: -9999, sy: -9999, active: 0 };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = isLowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       const r = canvas.getBoundingClientRect();
       w = r.width; h = r.height;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
@@ -49,7 +50,8 @@ export default function Hills() {
         const depth = i / (LINES - 1); // 0 = far (top), 1 = near (bottom)
         const baseY = h * (0.18 + depth * 0.78);
         const alpha = 0.05 + depth * 0.3;
-        ctx.strokeStyle = light ? `rgba(95,122,31,${alpha * 0.9})` : `rgba(215,243,106,${alpha})`;
+        const konami = document.documentElement.classList.contains("konami");
+        ctx.strokeStyle = konami ? `rgba(12,13,10,${alpha * 1.1})` : light ? `rgba(95,122,31,${alpha * 0.9})` : `rgba(215,243,106,${alpha})`;
         ctx.beginPath();
         for (let x = -STEP; x <= w + STEP; x += STEP) {
           let y = baseY - ridge(x, i, t) * amp * (0.45 + depth * 0.55);
@@ -63,7 +65,10 @@ export default function Hills() {
       }
     };
 
+    let skip = false;
     const loop = (now: number) => {
+      // Slower devices draw every other frame (~30 fps) — the motion is slow enough not to notice.
+      if (isLowPower) { skip = !skip; if (skip) { if (visible && !document.hidden) raf = requestAnimationFrame(loop); return; } }
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       t += dt;
       // Ease the pointer so the hills flow instead of snapping.

@@ -117,7 +117,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <div className="case-foot">
           <div className="case-actions">
             <a className="case-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={15} /></a>
-            <button className="case-link case-share" onClick={() => copy(`${site.url}/?project=${project.slug}`, "Link to case study copied")}>
+            <button className="case-link case-share" onClick={() => copy(`${site.url}/work/${project.slug}`, "Link to case study copied")}>
               COPY LINK <Link2 size={15} />
             </button>
           </div>

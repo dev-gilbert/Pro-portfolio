@@ -70,7 +70,7 @@ export default function NoteView({ note, next, onClose, onNext }: { note: Note; 
         </motion.div>
         <div className="case-foot">
           <div className="case-actions">
-            <button className="case-link case-share" onClick={() => copy(`${site.url}/?note=${note.slug}`, "Link to note copied")}>COPY LINK <Link2 size={15} /></button>
+            <button className="case-link case-share" onClick={() => copy(`${site.url}/notes/${note.slug}`, "Link to note copied")}>COPY LINK <Link2 size={15} /></button>
             <a className="case-link" href={site.linkedin} target="_blank" rel="noreferrer">DISCUSS ON LINKEDIN <ArrowUpRight size={15} /></a>
           </div>
           {next.slug !== note.slug && (
