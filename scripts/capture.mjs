@@ -11,7 +11,7 @@ const SITES = [
   {
     slug: "zebracode",
     url: "https://zebracode.app/",
-    sections: ["Thirteen services, one team", "Six steps from idea to launch", "Products and design concepts", "ZEBRACODE Academy"],
+    sections: ["Thirteen services, one team", "Six steps from idea to launch", "Products and design concepts", "Practical courses in web and mobile development"],
   },
   {
     slug: "swiftmarket",
@@ -38,7 +38,7 @@ async function dismissBanners(page) {
 
 /** Scroll so an element's top sits just under the site's sticky header. */
 async function frameAt(page, el, offset = 130) {
-  await el.evaluate((e, o) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - o), offset);
+  await el.evaluate((e, o) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - o, behavior: "instant" }), offset);
 }
 
 /** Scroll through the whole page once so lazy images and scroll animations have run. */
