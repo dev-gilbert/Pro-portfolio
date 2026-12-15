@@ -447,3 +447,13 @@ html.intro-lock,html.intro-lock body{overflow:hidden}
   .intro-cols{grid-template-columns:repeat(3,1fr)}
   .intro-cols i:nth-child(n+4){display:none}
 }
+
+/* ======================================================================
+   Hero eyes: follow the pointer, blink, roll
+   ====================================================================== */
+.eyes{display:inline-flex;gap:.07em;margin-left:.16em;vertical-align:-.01em;transform-origin:50% 100%}
+.eye{position:relative;display:block;width:.44em;height:.6em;border-radius:50%;background:#f6f5ee;border:.022em solid var(--fg);box-shadow:inset -.03em -.05em 0 #0000001f;overflow:hidden}
+.pupil{position:absolute;left:50%;top:50%;width:.2em;height:.2em;margin:-.1em 0 0 -.1em;border-radius:50%;background:#080909;box-shadow:0 0 0 .032em #d7f36a}
+.pupil i{position:absolute;width:.06em;height:.06em;border-radius:50%;background:#fff;top:.035em;right:.04em}
+.theme-light .eye{border-color:#171914}
+.theme-light .pupil{box-shadow:0 0 0 .032em #8fae3a}
