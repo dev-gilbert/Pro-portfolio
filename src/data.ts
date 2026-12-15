@@ -3,6 +3,9 @@
  * Edit text here; components read from these exports.
  */
 
+/** Tab title of the home page (keep in sync with <title> in index.html). */
+export const HOME_TITLE = "Gilbert Muhire — Software Engineer in Kigali, Rwanda";
+
 export const site = {
   name: "Gilbert Muhire",
   role: "Software Engineer",

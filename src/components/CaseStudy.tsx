@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Link2 } from "lucide-react";
 import type { Project } from "../data";
-import { site } from "../data";
+import { HOME_TITLE, site } from "../data";
 import { useCopy } from "./Toast";
 import { lookAt } from "./Eyes";
 import { ShotGallery } from "./Footage";
@@ -55,10 +55,9 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
 
   // Per-project tab title and scroll reset when switching projects.
   useEffect(() => {
-    const prev = document.title;
     document.title = `${project.name} — Case study · ${site.name}`;
     root.current?.scrollTo({ top: 0 });
-    return () => { document.title = prev; };
+    return () => { document.title = HOME_TITLE; };
   }, [project]);
 
   // Where the overlay grows from on open (measured once) and shrinks back to on close (measured each render).

@@ -120,14 +120,19 @@ const projectFromUrl = () => {
   const i = projects.findIndex((p) => p.slug === slug);
   return i >= 0 ? i : null;
 };
-const setProjectUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/work/${slug}` : "/", { cs: !!slug }, mode);
+// The cs/note flag means "this entry was pushed by the app, so Back returns to the home page".
+// A replace keeps the current entry's flag: a page opened straight from a link has none, so closing it
+// must not call history.back() (that would leave the site).
+const setProjectUrl = (slug: string | null, mode: "push" | "replace") =>
+  pushPath(slug ? `/work/${slug}` : "/", { cs: !!slug && (mode === "push" || !!history.state?.cs) }, mode);
 
 const noteFromUrl = () => {
   const slug = slugFromUrl("notes", "note");
   const i = notes.findIndex((n) => n.slug === slug);
   return i >= 0 ? i : null;
 };
-const setNoteUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug }, mode);
+const setNoteUrl = (slug: string | null, mode: "push" | "replace") =>
+  pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug && (mode === "push" || !!history.state?.note) }, mode);
 
 const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
