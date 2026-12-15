@@ -12,6 +12,7 @@ import { useTheme } from "./hooks/useTheme";
 import { Cursor, Marquee, Counter, BackToTop, skipIntro } from "./components/Extras";
 import Intro from "./components/Intro";
 import StatusBadge from "./components/StatusBadge";
+import Eyes from "./components/Eyes";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import Reveal from "./components/Reveal";
 import GitHubActivity from "./components/GitHubActivity";
@@ -211,7 +212,7 @@ function Portfolio() {
             <motion.p className="eyebrow hero-eyebrow" initial={reduced ? false : { opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.15, duration: 0.65 }}>SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER</motion.p>
             <h1>
               <span className="sr-only">Gilbert Muhire, software engineer. </span>
-              <SplitLine text="HELLO," ready={ready} reduced={!!reduced} delay={0.15} />
+              <SplitLine text="HELLO," tail={<Eyes />} ready={ready} reduced={!!reduced} delay={0.15} />
               <SplitLine text="WORLD" tail={<i>.</i>} className="hero-line-two" ready={ready} reduced={!!reduced} delay={0.32} />
             </h1>
           </motion.div>
