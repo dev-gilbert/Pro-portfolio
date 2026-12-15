@@ -3,22 +3,79 @@
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>Page not found — Gilbert Muhire</title>
+<title>Lost? — Gilbert Muhire</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <style>
-  *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:32px clamp(20px,5vw,64px);background:#080909;color:#f2f1eb;font-family:Manrope,system-ui,sans-serif}
-  small{font:11px ui-monospace,monospace;letter-spacing:.12em;color:#9b9e92}
-  h1{font-size:clamp(110px,26vw,340px);line-height:.8;letter-spacing:-.09em;margin:0;font-weight:800}
-  h1 i{font-family:Georgia,serif;font-weight:400;color:#d7f36a}
-  p{max-width:420px;line-height:1.7;color:#b1b2a9}
-  a{display:inline-flex;gap:8px;align-items:center;border:1px solid #d7f36a;background:#d7f36a;color:#10120d;text-decoration:none;padding:14px 20px;font:11px ui-monospace,monospace;letter-spacing:.1em}
-  a:hover{background:transparent;color:#d7f36a}
-  @media(prefers-color-scheme:light){body{background:#e9e8e1;color:#171914}p{color:#3b3d35}h1 i{color:#718a35}}
+  *{box-sizing:border-box}
+  :root{--bg:#080909;--fg:#f2f1eb;--acid:#d7f36a;--soft:#9b9e92}
+  @media(prefers-color-scheme:light){:root{--bg:#e9e8e1;--fg:#171914;--acid:#718a35;--soft:#5d5f56}}
+  html,body{height:100%}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:32px clamp(20px,5vw,64px);background:var(--bg);color:var(--fg);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+  small{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:var(--soft)}
+  main{display:flex;flex-direction:column;gap:22px}
+  h1{display:flex;align-items:center;gap:.06em;font-size:clamp(110px,24vw,330px);line-height:.8;letter-spacing:-.09em;margin:0;font-weight:800}
+  h1 em{font-family:Georgia,serif;font-weight:400;font-style:normal;color:var(--acid)}
+  .eyes{display:inline-flex;gap:.06em;margin:0 .04em;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .eye{position:relative;width:.42em;height:.58em;border-radius:50%;background:#f6f5ee;border:.02em solid var(--fg);overflow:hidden;transition:transform .12s ease-in-out}
+  .eye.blink{transform:scaleY(.06)}
+  .pupil{position:absolute;left:50%;top:50%;width:.19em;height:.19em;margin:-.095em 0 0 -.095em;border-radius:50%;background:#080909;box-shadow:0 0 0 .03em var(--acid);transition:transform .18s ease-out}
+  .pupil::after{content:"";position:absolute;width:.055em;height:.055em;border-radius:50%;background:#fff;top:.03em;right:.035em}
+  .huh{position:absolute;font:700 .14em ui-monospace,monospace;color:var(--acid);opacity:0;transform:translate(.1em,-.2em);transition:opacity .3s,transform .3s}
+  .eyes-wrap{position:relative;display:inline-flex}
+  .eyes-wrap.confused .huh{opacity:1;transform:translate(.9em,-.55em) rotate(10deg)}
+  .eyes-wrap.confused .eyes{transform:rotate(-8deg)}
+  p{max-width:440px;line-height:1.7;color:var(--soft);margin:0;font-size:16px}
+  a.home{align-self:flex-start;display:inline-flex;gap:10px;align-items:center;border:1px solid var(--acid);background:var(--acid);color:#10120d;text-decoration:none;padding:15px 22px;font:12px ui-monospace,monospace;letter-spacing:.1em;transition:background .25s,color .25s}
+  a.home:hover{background:transparent;color:var(--acid)}
+  @media(prefers-reduced-motion:reduce){.eye,.pupil,.eyes{transition:none}}
 </style>
 </head>
 <body>
   <small>GILBERT MUHIRE — ERROR 404</small>
-  <div><h1>404<i>.</i></h1><p>This page took a wrong turn. The work, the story and the contact form are all on the home page.</p><a href="/">BACK HOME ↗</a></div>
+  <main>
+    <h1 aria-label="404">4<span class="eyes-wrap" aria-hidden="true"><span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span><span class="huh">?</span></span>4<em>.</em></h1>
+    <p>These eyes have searched everywhere and can’t find this page. The work, the notes and the contact form are all back home.</p>
+    <a class="home" href="/">TAKE ME HOME ↗</a>
+  </main>
   <small>DESIGNED WITH INTENTION. BUILT WITH CODE.</small>
+<script>
+  (function () {
+    var eyes = Array.prototype.slice.call(document.querySelectorAll(".eye"));
+    var pupils = eyes.map(function (e) { return e.querySelector(".pupil"); });
+    var wrap = document.querySelector(".eyes-wrap");
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var lastMove = 0;
+    function look(x, y) {
+      eyes.forEach(function (eye, i) {
+        var r = eye.getBoundingClientRect();
+        var dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+        var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / (r.width * 3));
+        pupils[i].style.transform = "translate(" + (dx / d) * r.width * 0.25 * k + "px," + (dy / d) * r.height * 0.27 * k + "px)";
+      });
+    }
+    function blink(times) {
+      eyes.forEach(function (e) { e.classList.add("blink"); });
+      setTimeout(function () {
+        eyes.forEach(function (e) { e.classList.remove("blink"); });
+        if (times > 1) setTimeout(function () { blink(times - 1); }, 140);
+      }, 130);
+    }
+    window.addEventListener("pointermove", function (e) { lastMove = Date.now(); wrap.classList.remove("confused"); look(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener("pointerdown", function () { blink(2); });
+    // Confused searching: glance left, right, up, then a puzzled "?" and a blink.
+    var spots = [[0.05, 0.5], [0.95, 0.5], [0.5, 0.02], [0.2, 0.95], [0.85, 0.1]];
+    var n = 0;
+    function idle() {
+      if (Date.now() - lastMove > 1800 && !reduced) {
+        var s = spots[n++ % spots.length];
+        look(s[0] * innerWidth, s[1] * innerHeight);
+        if (n % spots.length === 0) { wrap.classList.add("confused"); blink(2); setTimeout(function () { wrap.classList.remove("confused"); }, 1800); }
+      } else if (Math.random() < 0.3) blink(1);
+      setTimeout(idle, 900 + Math.random() * 700);
+    }
+    setTimeout(idle, 600);
+    look(innerWidth / 2, innerHeight);
+  })();
+</script>
 </body>
 </html>

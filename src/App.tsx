@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight, Code2, Copy, FileText, Mail, Menu, X } from "lucide-react";
 import ParticleCanvas from "./components/ParticleCanvas";
+import { isLowPower } from "./lib/device";
 import ThemeToggle from "./components/ThemeToggle";
 import SoundToggle from "./components/SoundToggle";
 import { sound } from "./lib/sound";
@@ -25,13 +26,14 @@ import { BookCall, Notes, Testimonials } from "./components/People";
 import { notes } from "./notes";
 import { I18nProvider, LANGS, Rich, useI18n } from "./i18n";
 import { Experience, Faq, Process, Resume, Services, Stack } from "./components/Sections";
-import { ToastProvider, useCopy } from "./components/Toast";
+import { ToastProvider, useCopy, useToast } from "./components/Toast";
 import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } from "./data";
 
 // Only needed after interaction: keep them out of the initial bundle.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
 const CommandPalette = lazy(() => import("./components/CommandPalette"));
 const NoteView = lazy(() => import("./components/NoteView"));
+const Terminal = lazy(() => import("./components/Terminal"));
 
 function ProjectVisual({ kind }: { kind: Project["visual"] }) {
   if (kind === "studio") {
@@ -102,27 +104,30 @@ function SplitLine({ text, tail, className = "", ready, reduced, delay }: { text
   );
 }
 
+// Case studies live at /work/<slug> and notes at /notes/<slug> (real pages, prerendered at build).
+// Older ?project= / ?note= links still work.
+const slugFromUrl = (section: "work" | "notes", legacyParam: string) => {
+  const m = window.location.pathname.match(new RegExp(`^/${section}/([^/]+)/?$`));
+  return m ? decodeURIComponent(m[1]) : new URLSearchParams(window.location.search).get(legacyParam);
+};
+const pushPath = (path: string, state: object, mode: "push" | "replace") => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("project"); url.searchParams.delete("note");
+  history[mode === "push" ? "pushState" : "replaceState"](state, "", path + url.search);
+};
 const projectFromUrl = () => {
-  const slug = new URLSearchParams(window.location.search).get("project");
+  const slug = slugFromUrl("work", "project");
   const i = projects.findIndex((p) => p.slug === slug);
   return i >= 0 ? i : null;
 };
-const setProjectUrl = (slug: string | null, mode: "push" | "replace") => {
-  const url = new URL(window.location.href);
-  if (slug) url.searchParams.set("project", slug); else url.searchParams.delete("project");
-  history[mode === "push" ? "pushState" : "replaceState"]({ cs: !!slug }, "", url.pathname + url.search + url.hash);
-};
+const setProjectUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/work/${slug}` : "/", { cs: !!slug }, mode);
 
 const noteFromUrl = () => {
-  const slug = new URLSearchParams(window.location.search).get("note");
+  const slug = slugFromUrl("notes", "note");
   const i = notes.findIndex((n) => n.slug === slug);
   return i >= 0 ? i : null;
 };
-const setNoteUrl = (slug: string | null, mode: "push" | "replace") => {
-  const url = new URL(window.location.href);
-  if (slug) url.searchParams.set("note", slug); else url.searchParams.delete("note");
-  history[mode === "push" ? "pushState" : "replaceState"]({ note: !!slug }, "", url.pathname + url.search + url.hash);
-};
+const setNoteUrl = (slug: string | null, mode: "push" | "replace") => pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug }, mode);
 
 const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
@@ -146,10 +151,11 @@ function Portfolio() {
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const { toggle: toggleTheme } = useTheme();
   const copy = useCopy();
+  const copyToast = useToast();
   const { t, lang, setLang } = useI18n();
   const navLabel = (id: string) => (t.nav as Record<string, string>)[id] ?? id;
 
-  // Case studies are deep-linkable: /?project=ihute
+  // Case studies are deep-linkable: /work/<slug>
   const openProject = useCallback((i: number) => { sound.whoosh(true); setProjectUrl(projects[i].slug, "push"); setSelected(i); }, []);
   const closeProject = useCallback(() => {
     sound.whoosh(false);
@@ -159,7 +165,7 @@ function Portfolio() {
   const nextProject = useCallback(() => {
     setSelected((s) => { const n = ((s ?? 0) + 1) % projects.length; setProjectUrl(projects[n].slug, "replace"); return n; });
   }, []);
-  // Notes are deep-linkable too: /?note=<slug>
+  // Notes are deep-linkable too: /notes/<slug>
   const [noteSel, setNoteSel] = useState<number | null>(noteFromUrl);
   const openNote = useCallback((i: number) => { sound.whoosh(true); setNoteUrl(notes[i].slug, "push"); setNoteSel(i); }, []);
   const closeNote = useCallback(() => {
@@ -171,11 +177,40 @@ function Portfolio() {
     setNoteSel((s) => { const n = ((s ?? 0) + 1) % notes.length; setNoteUrl(notes[n].slug, "replace"); return n; });
   }, []);
 
+  // Old ?project= / ?note= links: show the new address without adding a history entry.
+  useEffect(() => {
+    if (selected !== null && !location.pathname.startsWith("/work/")) setProjectUrl(projects[selected].slug, "replace");
+    else if (noteSel !== null && !location.pathname.startsWith("/notes/")) setNoteUrl(notes[noteSel].slug, "replace");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
+
+  // Easter eggs: ` opens a hidden terminal; ↑↑↓↓←→←→BA toggles a secret lime theme.
+  const [termOpen, setTermOpen] = useState(false);
+  const toggleKonami = useCallback(() => {
+    const on = document.documentElement.classList.toggle("konami");
+    copyToast(on ? "Secret theme unlocked ↑↑↓↓←→←→BA" : "Back to normal");
+  }, [copyToast]);
+  useEffect(() => {
+    const SEQ = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    let pos = 0;
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t.closest?.("input,textarea,[contenteditable=true]");
+      if (!typing && (e.key === "`" || e.code === "Backquote") && !e.metaKey && !e.ctrlKey) { e.preventDefault(); setTermOpen((o) => !o); return; }
+      if (typing) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      pos = k === SEQ[pos] ? pos + 1 : k === SEQ[0] ? 1 : 0;
+      if (pos === SEQ.length) { pos = 0; toggleKonami(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [toggleKonami]);
 
   // ⌘K / Ctrl+K opens the palette (the palette itself is lazy-loaded).
   useEffect(() => {
@@ -206,6 +241,7 @@ function Portfolio() {
     ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i) })),
     { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },
+    { id: "terminal", label: "Open the secret terminal", hint: "Press `", run: () => setTermOpen(true) },
     { id: "email", label: "Copy email address", hint: "Contact", run: () => copy(site.email, "Email address copied") },
     { id: "github", label: "Open GitHub", hint: "Link", run: () => window.open(site.github, "_blank", "noopener") },
     { id: "linkedin", label: "Open LinkedIn", hint: "Link", run: () => window.open(site.linkedin, "_blank", "noopener") },
@@ -230,7 +266,7 @@ function Portfolio() {
       <Cursor />
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <div className="grain" aria-hidden="true" />
-      <ParticleCanvas />
+      {!isLowPower && <ParticleCanvas />}
       <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />
       <motion.header className="site-header" initial={reduced ? false : { opacity: 0, y: -18 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
         <a href="#home" className="wordmark" onClick={closeMenu} aria-label={site.name + " — home"}>GM<span>®</span></a>
@@ -296,7 +332,7 @@ function Portfolio() {
           }>
             {projects.map((project, index) => (
               <Reveal key={project.slug} delay={index * 0.06} className="project-slide">
-                <Tilt><a className={"project-card " + project.className} href={"?project=" + project.slug} data-slug={project.slug} data-cursor="VIEW"
+                <Tilt><a className={"project-card " + project.className} href={"/work/" + project.slug} data-slug={project.slug} data-cursor="VIEW"
                   aria-label={`${project.name} — ${project.type}. Open case study`}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openProject(index); }}>
                   <div className="project-info">
@@ -396,6 +432,12 @@ function Portfolio() {
         <AnimatePresence>
           {noteSel !== null && (
             <NoteView key="note" note={notes[noteSel]} next={notes[(noteSel + 1) % notes.length]} onClose={closeNote} onNext={nextNote} />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {termOpen && (
+            <Terminal key="term" openProject={openProject} openNote={openNote} toggleTheme={toggleTheme} setLang={setLang}
+              setSound={(on) => sound.set(on)} toggleKonami={toggleKonami} copy={copy} goto={goto} close={() => setTermOpen(false)} />
           )}
         </AnimatePresence>
         {paletteLoaded && <CommandPalette commands={commands} open={paletteOpen} setOpen={setPaletteOpen} />}

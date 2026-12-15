@@ -7,7 +7,9 @@ const LINK_DISTANCE = 120;
 const MOUSE_RADIUS = 160;
 
 function palette() {
-  const light = document.documentElement.classList.contains("theme-light");
+  const root = document.documentElement.classList;
+  if (root.contains("konami")) return { rgb: "12,13,10", dot: 0.55, line: 0.2 };
+  const light = root.contains("theme-light");
   return light
     ? { rgb: "113,138,53", dot: 0.55, line: 0.22 }
     : { rgb: "215,243,106", dot: 0.6, line: 0.16 };

@@ -1,5 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
+import { renderPages, sitemap } from "./build/prerender";
+
+/** Emits /work/<slug>/ and /notes/<slug>/ pages plus sitemap.xml, built from the final index.html. */
+function seoPages(): Plugin {
+  return {
+    name: "seo-pages",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_, bundle) {
+      const index = bundle["index.html"];
+      if (!index || index.type !== "asset") return;
+      const template = String(index.source);
+      for (const p of renderPages(template)) this.emitFile({ type: "asset", fileName: p.fileName, source: p.html });
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+    },
+  };
+}
 
 // Years of experience for the static (crawlable) HTML, counted the same way as src/data.ts.
 const kigaliYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Africa/Kigali", year: "numeric" }).format(new Date()));
@@ -9,6 +27,7 @@ export default defineConfig({
   plugins: [
     react(),
     { name: "experience-years", transformIndexHtml: (html) => html.split("%EXPERIENCE_YEARS%").join(experienceYears) },
+    seoPages(),
   ],
   build: {
     target: "es2020",

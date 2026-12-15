@@ -16,7 +16,7 @@ export function Notes({ onOpen }: { onOpen: (i: number) => void }) {
       <div className="notes-list">
         {notes.map((n, i) => (
           <Reveal key={n.slug} delay={i * 0.06}>
-            <a className="note-row" href={"?note=" + n.slug} data-note={n.slug} data-cursor="READ"
+            <a className="note-row" href={"/notes/" + n.slug} data-note={n.slug} data-cursor="READ"
               onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(i); }}>
               <span className="note-num">{String(i + 1).padStart(2, "0")}</span>
               <span className="note-main">
