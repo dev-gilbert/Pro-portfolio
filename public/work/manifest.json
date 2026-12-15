@@ -1,0 +1,57 @@
+{
+  "capturedAt": "2026-12-15T11:09:07.121Z",
+  "sites": {
+    "zebracode": {
+      "shots": [
+        {
+          "file": "hero.jpg",
+          "label": "Home"
+        },
+        {
+          "file": "s1.jpg",
+          "label": "Thirteen services, one team"
+        },
+        {
+          "file": "s2.jpg",
+          "label": "Six steps from idea to launch"
+        },
+        {
+          "file": "s3.jpg",
+          "label": "Products and design concepts"
+        },
+        {
+          "file": "s4.jpg",
+          "label": "Practical courses in web and mobile development"
+        }
+      ],
+      "video": "tour.mp4",
+      "mobile": "mobile.jpg"
+    },
+    "swiftmarket": {
+      "shots": [
+        {
+          "file": "hero.jpg",
+          "label": "Home"
+        },
+        {
+          "file": "s1.jpg",
+          "label": "Your customers are already on WhatsApp"
+        },
+        {
+          "file": "s2.jpg",
+          "label": "Payments made for Africa"
+        },
+        {
+          "file": "s3.jpg",
+          "label": "Your whole business, at a glance"
+        },
+        {
+          "file": "s4.jpg",
+          "label": "From checkout to doorstep"
+        }
+      ],
+      "video": "tour.mp4",
+      "mobile": "mobile.jpg"
+    }
+  }
+}

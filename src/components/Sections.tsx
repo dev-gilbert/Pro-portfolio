@@ -1,21 +1,23 @@
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { Plus } from "lucide-react";
 import Reveal from "./Reveal";
+import { Rich, useI18n } from "../i18n";
 import { certifications, education, experience, faq, process, projects, services, site, stack, yearsOfExperience } from "../data";
 
 export function Services() {
+  const { t } = useI18n();
   return (
     <section className="services-section section-wrap" id="services" aria-labelledby="services-title">
       <Reveal className="section-heading">
-        <div><p className="eyebrow">WHAT I DO</p><h2 id="services-title">Where I add<br /><i>the most value.</i></h2></div>
-        <p className="section-aside">From the database to the deploy pipeline.<br />One engineer who sees the whole system.</p>
+        <div><p className="eyebrow">{t.services.eyebrow}</p><h2 id="services-title"><Rich text={t.services.title} /></h2></div>
+        <p className="section-aside"><Rich text={t.services.aside} /></p>
       </Reveal>
       <div className="services-grid">
         {services.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.06} className="service-card">
             <span className="service-num">0{i + 1}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
+            <h3>{t.services.items[i]?.title ?? s.title}</h3>
+            <p>{t.services.items[i]?.body ?? s.body}</p>
             <ul>{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
           </Reveal>
         ))}
@@ -25,10 +27,11 @@ export function Services() {
 }
 
 export function Experience() {
+  const { t } = useI18n();
   return (
     <section className="experience-section section-wrap" id="experience" aria-labelledby="experience-title">
       <Reveal className="experience-grid">
-        <div><p className="eyebrow">WHERE I’VE BEEN</p><h2 id="experience-title">Work in<br /><i>the real world.</i></h2></div>
+        <div><p className="eyebrow">{t.experience.eyebrow}</p><h2 id="experience-title"><Rich text={t.experience.title} /></h2>{t.experience.englishNote && <p className="lang-note">{t.experience.englishNote}</p>}</div>
         <div className="experience-list">
           {experience.map((e) => (
             <article className="experience-entry" key={e.title + e.company}>
@@ -41,13 +44,13 @@ export function Experience() {
           ))}
           <div className="edu">
             <div>
-              <h3 className="edu-title">Education</h3>
+              <h3 className="edu-title">{t.experience.education}</h3>
               {education.map((e) => (
                 <div className="edu-item" key={e.title}><strong>{e.title}</strong><span>{e.place}</span><em>{e.date}</em></div>
               ))}
             </div>
             <div>
-              <h3 className="edu-title">Certifications</h3>
+              <h3 className="edu-title">{t.experience.certifications}</h3>
               {certifications.map((c) => <div className="edu-item" key={c}><strong>{c}</strong></div>)}
             </div>
           </div>
@@ -58,14 +61,15 @@ export function Experience() {
 }
 
 export function Process() {
+  const { t } = useI18n();
   return (
     <section className="process-section section-wrap" aria-labelledby="process-title">
       <Reveal className="section-heading">
-        <div><p className="eyebrow">HOW I WORK</p><h2 id="process-title">Simple process.<br /><i>Serious results.</i></h2></div>
+        <div><p className="eyebrow">{t.process.eyebrow}</p><h2 id="process-title"><Rich text={t.process.title} /></h2></div>
       </Reveal>
       <div className="process-list">
-        {process.map((p, i) => (
-          <Reveal key={p.title} delay={i * 0.08} className="process-step">
+        {(t.process.steps.length ? t.process.steps : process).map((p, i) => (
+          <Reveal key={i} delay={i * 0.08} className="process-step">
             <span className="process-num">{String(i + 1).padStart(2, "0")}</span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
@@ -84,9 +88,10 @@ const skillItem: Variants = {
 
 export function Stack() {
   const reduced = useReducedMotion();
+  const { t } = useI18n();
   return (
     <section className="stack-section section-wrap" id="stack" aria-labelledby="stack-title">
-      <Reveal className="stack-top"><div><p className="eyebrow">TOOLS OF THE TRADE</p><h2 id="stack-title">Good tools.<br /><i>Better questions.</i></h2></div><p>I choose technology to fit the problem, not the other way around.</p></Reveal>
+      <Reveal className="stack-top"><div><p className="eyebrow">{t.stack.eyebrow}</p><h2 id="stack-title"><Rich text={t.stack.title} /></h2></div><p>{t.stack.aside}</p></Reveal>
       <motion.div className="stack-groups" variants={skillContainer} initial={reduced ? "show" : "hidden"} whileInView="show" viewport={{ once: true, amount: 0.2 }}>
         {stack.map((g) => (
           <div className="stack-group" key={g.group}>
@@ -104,12 +109,13 @@ export function Stack() {
 }
 
 export function Faq() {
+  const { t } = useI18n();
   return (
     <section className="faq-section section-wrap" id="faq" aria-labelledby="faq-title">
       <Reveal className="faq-grid">
-        <div><p className="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Questions,<br /><i>answered.</i></h2></div>
+        <div><p className="eyebrow">{t.faq.eyebrow}</p><h2 id="faq-title"><Rich text={t.faq.title} /></h2></div>
         <div className="faq-list">
-          {faq.map((f) => (
+          {(t.faq.items.length ? t.faq.items : faq).map((f) => (
             <details key={f.q}>
               <summary>{f.q}<Plus size={18} aria-hidden="true" /></summary>
               <p>{f.a}</p>

@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import { ArrowDown, ArrowUpRight, Code2, Copy, FileText, Mail, Menu, X } from "lucide-react";
 import ParticleCanvas from "./components/ParticleCanvas";
 import ThemeToggle from "./components/ThemeToggle";
+import SoundToggle from "./components/SoundToggle";
+import { sound } from "./lib/sound";
 import { Magnetic, Tilt } from "./components/Interactions";
 import type { Cmd } from "./components/CommandPalette";
 import { isMac } from "./lib/platform";
@@ -12,10 +14,16 @@ import { useTheme } from "./hooks/useTheme";
 import { Cursor, Marquee, Counter, BackToTop, skipIntro } from "./components/Extras";
 import Intro from "./components/Intro";
 import StatusBadge from "./components/StatusBadge";
-import Eyes from "./components/Eyes";
+import Eyes, { PeekEyes } from "./components/Eyes";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import Reveal from "./components/Reveal";
+import HScroll from "./components/HScroll";
+import Hills from "./components/Hills";
 import GitHubActivity from "./components/GitHubActivity";
+import { ShotCard, ShotVideo } from "./components/Footage";
+import { BookCall, Notes, Testimonials } from "./components/People";
+import { notes } from "./notes";
+import { I18nProvider, LANGS, Rich, useI18n } from "./i18n";
 import { Experience, Faq, Process, Resume, Services, Stack } from "./components/Sections";
 import { ToastProvider, useCopy } from "./components/Toast";
 import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } from "./data";
@@ -23,6 +31,7 @@ import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } fr
 // Only needed after interaction: keep them out of the initial bundle.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
 const CommandPalette = lazy(() => import("./components/CommandPalette"));
+const NoteView = lazy(() => import("./components/NoteView"));
 
 function ProjectVisual({ kind }: { kind: Project["visual"] }) {
   if (kind === "studio") {
@@ -70,9 +79,16 @@ function ProjectVisual({ kind }: { kind: Project["visual"] }) {
 
 /** Hero line revealed character by character, each letter rising out of a mask. */
 function SplitLine({ text, tail, className = "", ready, reduced, delay }: { text: string; tail?: ReactNode; className?: string; ready: boolean; reduced: boolean; delay: number }) {
-  const chars = [...text];
+  const chars = [...text].map((c) => (c === " " ? "\u00a0" : c));
+  // Once the letters have risen, let the line overflow (so the eyes' "z z z" and hover scale aren't clipped).
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => setRevealed(true), reduced ? 0 : (delay + chars.length * 0.045 + 1.1) * 1000);
+    return () => window.clearTimeout(t);
+  }, [ready, reduced, delay, chars.length]);
   return (
-    <span className={"hero-line " + className} aria-hidden="true">
+    <span className={"hero-line " + className + (revealed ? " is-revealed" : "")} aria-hidden="true">
       {chars.map((c, i) => (
         <motion.span key={i} className="hero-char" initial={reduced ? false : { y: "115%", rotate: 8 }}
           animate={ready ? { y: 0, rotate: 0 } : undefined}
@@ -97,6 +113,17 @@ const setProjectUrl = (slug: string | null, mode: "push" | "replace") => {
   history[mode === "push" ? "pushState" : "replaceState"]({ cs: !!slug }, "", url.pathname + url.search + url.hash);
 };
 
+const noteFromUrl = () => {
+  const slug = new URLSearchParams(window.location.search).get("note");
+  const i = notes.findIndex((n) => n.slug === slug);
+  return i >= 0 ? i : null;
+};
+const setNoteUrl = (slug: string | null, mode: "push" | "replace") => {
+  const url = new URL(window.location.href);
+  if (slug) url.searchParams.set("note", slug); else url.searchParams.delete("note");
+  history[mode === "push" ? "pushState" : "replaceState"]({ note: !!slug }, "", url.pathname + url.search + url.hash);
+};
+
 const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
 const NAV = [
@@ -105,12 +132,13 @@ const NAV = [
   { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
   { id: "stack", label: "Stack" },
+  { id: "notes", label: "Notes" },
 ];
 
 function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = useReducedMotion();
-  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null);
+  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null || noteFromUrl() !== null);
   const [introDone] = useState(ready); // decided once on load; Intro unmounts itself
   useSmoothScroll();
   const [selected, setSelected] = useState<number | null>(projectFromUrl);
@@ -118,18 +146,33 @@ function Portfolio() {
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   const { toggle: toggleTheme } = useTheme();
   const copy = useCopy();
+  const { t, lang, setLang } = useI18n();
+  const navLabel = (id: string) => (t.nav as Record<string, string>)[id] ?? id;
 
   // Case studies are deep-linkable: /?project=ihute
-  const openProject = useCallback((i: number) => { setProjectUrl(projects[i].slug, "push"); setSelected(i); }, []);
+  const openProject = useCallback((i: number) => { sound.whoosh(true); setProjectUrl(projects[i].slug, "push"); setSelected(i); }, []);
   const closeProject = useCallback(() => {
+    sound.whoosh(false);
     if (history.state?.cs) history.back();
     else { setProjectUrl(null, "replace"); setSelected(null); }
   }, []);
   const nextProject = useCallback(() => {
     setSelected((s) => { const n = ((s ?? 0) + 1) % projects.length; setProjectUrl(projects[n].slug, "replace"); return n; });
   }, []);
+  // Notes are deep-linkable too: /?note=<slug>
+  const [noteSel, setNoteSel] = useState<number | null>(noteFromUrl);
+  const openNote = useCallback((i: number) => { sound.whoosh(true); setNoteUrl(notes[i].slug, "push"); setNoteSel(i); }, []);
+  const closeNote = useCallback(() => {
+    sound.whoosh(false);
+    if (history.state?.note) history.back();
+    else { setNoteUrl(null, "replace"); setNoteSel(null); }
+  }, []);
+  const nextNote = useCallback(() => {
+    setNoteSel((s) => { const n = ((s ?? 0) + 1) % notes.length; setNoteUrl(notes[n].slug, "replace"); return n; });
+  }, []);
+
   useEffect(() => {
-    const pop = () => setSelected(projectFromUrl());
+    const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -155,15 +198,18 @@ function Portfolio() {
   const commands: Cmd[] = useMemo(() => [
     ...[...NAV, { id: "faq", label: "FAQ" }, { id: "contact", label: "Contact" }].map((n) => ({
       id: "go-" + n.id, label: "Go to " + n.label, hint: "Section",
-      run: () => { setSelected(null); setTimeout(() => goto("#" + n.id), 50); },
+      run: () => { setSelected(null); setNoteSel(null); setTimeout(() => goto("#" + n.id), 50); },
     })),
+    ...notes.map((n, i) => ({ id: "note-" + n.slug, label: "Read: " + n.title, hint: "Note", run: () => openNote(i) })),
+    ...(site.booking ? [{ id: "book", label: "Book a 15-minute call", hint: "Calendar", run: () => window.open(site.booking, "_blank", "noopener") }] : []),
+    ...(site.bookingLong ? [{ id: "book-long", label: "Book a 30-minute call", hint: "Calendar", run: () => window.open(site.bookingLong, "_blank", "noopener") }] : []),
     ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i) })),
     { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },
     { id: "email", label: "Copy email address", hint: "Contact", run: () => copy(site.email, "Email address copied") },
     { id: "github", label: "Open GitHub", hint: "Link", run: () => window.open(site.github, "_blank", "noopener") },
     { id: "linkedin", label: "Open LinkedIn", hint: "Link", run: () => window.open(site.linkedin, "_blank", "noopener") },
-  ], [openProject, toggleTheme, copy]);
+  ], [openProject, openNote, toggleTheme, copy]);
 
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll();
@@ -189,12 +235,18 @@ function Portfolio() {
       <motion.header className="site-header" initial={reduced ? false : { opacity: 0, y: -18 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
         <a href="#home" className="wordmark" onClick={closeMenu} aria-label={site.name + " — home"}>GM<span>®</span></a>
         <ThemeToggle />
+        <SoundToggle />
+        <div className="lang-switch" role="group" aria-label="Language">
+          {LANGS.map((l) => (
+            <button key={l.id} type="button" className={lang === l.id ? "is-active" : ""} aria-pressed={lang === l.id} title={l.name} onClick={() => setLang(l.id)}>{l.label}</button>
+          ))}
+        </div>
         <button className="cmdk-btn" onClick={openPalette} aria-label="Open command palette" aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}><kbd>{isMac ? "⌘K" : "Ctrl K"}</kbd></button>
         <nav id="site-nav" aria-label="Main" className={menuOpen ? "nav-links nav-open" : "nav-links"}>
           {NAV.map((n) => (
-            <a key={n.id} href={"#" + n.id} onClick={closeMenu}><Scramble text={n.label} />{n.count && <> <span>{n.count}</span></>}</a>
+            <a key={n.id} href={"#" + n.id} onClick={closeMenu}><Scramble key={lang} text={navLabel(n.id)} />{n.count && <> <span>{n.count}</span></>}</a>
           ))}
-          <a className="nav-contact" href="#contact" onClick={closeMenu}>Let’s talk <ArrowUpRight size={15}/></a>
+          <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.talk} <ArrowUpRight size={15}/></a>
         </nav>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="site-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"}>
           {menuOpen ? <X size={21}/> : <Menu size={21}/>}
@@ -203,43 +255,48 @@ function Portfolio() {
 
       <main id="main" tabIndex={-1}>
         <section className="hero section-wrap" id="home" ref={heroRef} aria-label="Introduction">
+          <Hills />
           <div className="hero-meta">
             <StatusBadge href="#contact" className="hero-status" />
-            <span>KIGALI <KigaliClock /> <span className="meta-cross" aria-hidden="true">✳</span> WORKING EVERYWHERE</span>
+            <span>KIGALI <KigaliClock /> <span className="meta-cross" aria-hidden="true">✳</span> {t.hero.working}</span>
           </div>
           <motion.div className="hero-title-wrap" style={{ y: titleY, opacity: heroFade }}>
-            <motion.p className="eyebrow hero-eyebrow" initial={reduced ? false : { opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.15, duration: 0.65 }}>SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER</motion.p>
+            <motion.p className="eyebrow hero-eyebrow" initial={reduced ? false : { opacity: 0, y: 14 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.15, duration: 0.65 }}>{t.hero.eyebrow}</motion.p>
             <h1>
               <span className="sr-only">Gilbert Muhire, software engineer. </span>
-              <SplitLine text="HELLO," tail={<Eyes />} ready={ready} reduced={!!reduced} delay={0.15} />
-              <SplitLine text="WORLD" tail={<i>.</i>} className="hero-line-two" ready={ready} reduced={!!reduced} delay={0.32} />
+              <SplitLine text={t.hero.line1} tail={<Eyes />} ready={ready} reduced={!!reduced} delay={0.15} />
+              <SplitLine text={t.hero.line2} tail={<i>.</i>} className="hero-line-two" ready={ready} reduced={!!reduced} delay={0.32} />
             </h1>
           </motion.div>
           <motion.div className="hero-bottom" style={{ y: introY, opacity: heroFade }}>
             <div>
-              <p className="hero-intro">I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.</p>
+              <p className="hero-intro">{t.hero.intro}</p>
               <div className="hero-ctas">
-                <a href="#work" className="hero-cta primary">See my work <ArrowDown size={15} /></a>
-                <a className="hero-cta" href={cvUrl()} target="_blank" rel="noreferrer"><FileText size={15} /> Résumé</a>
+                <a href="#work" className="hero-cta primary">{t.hero.work} <ArrowDown size={15} /></a>
+                <a className="hero-cta" href={cvUrl()} target="_blank" rel="noreferrer"><FileText size={15} /> {t.hero.resume}</a>
+                <BookCall className="hero-cta" />
               </div>
             </div>
-            <Magnetic><a href="#work" className="round-link" aria-label="Explore selected work"><ArrowDown size={21}/></a></Magnetic>
-            <div className="hero-index" aria-hidden="true"><span>01 / {String(projects.length).padStart(2, "0")}</span><span>SCROLL TO EXPLORE ↓</span></div>
+            <Magnetic><a href="#work" className="round-link" aria-label={t.hero.explore}><ArrowDown size={21}/></a></Magnetic>
+            <div className="hero-index" aria-hidden="true"><span>01 / {String(projects.length).padStart(2, "0")}</span><span>{t.hero.scroll}</span></div>
           </motion.div>
           <motion.div className="hero-stamp" aria-hidden="true" style={{ y: stampY }} initial={{ rotate: 12 }} animate={reduced ? { rotate: 12 } : { rotate: 372 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }}><span>ENGINEERED WITH INTENTION</span><strong>G.</strong><span>BUILT TO BE USEFUL · 2026</span></motion.div>
         </section>
 
         <Marquee items={["Software Engineer","Full-stack","Payments","Infrastructure","Product thinking","Cloud & DevOps"]} />
 
-        <section className="work-section section-wrap" id="work" aria-labelledby="work-title">
-          <Reveal className="section-heading">
-            <div><p className="eyebrow">SELECTED WORK / 2024—26</p><h2 id="work-title">Ideas into <i>impact.</i></h2></div>
-            <p className="section-aside">A few problems I’m working on.<br/>More than pixels, built for people.</p>
-          </Reveal>
-          <div className="project-list">
+        <section className="work-section" id="work" aria-labelledby="work-title">
+          <HScroll count={projects.length} heading={
+            <div className="section-wrap work-head">
+              <Reveal className="section-heading">
+                <div><p className="eyebrow">{t.work.eyebrow}</p><h2 id="work-title"><Rich text={t.work.title} /></h2></div>
+                <p className="section-aside"><Rich text={t.work.aside} /></p>
+              </Reveal>
+            </div>
+          }>
             {projects.map((project, index) => (
-              <Reveal key={project.slug} delay={index * 0.06}>
-                <Tilt><a className={"project-card " + project.className} href={"?project=" + project.slug} data-slug={project.slug}
+              <Reveal key={project.slug} delay={index * 0.06} className="project-slide">
+                <Tilt><a className={"project-card " + project.className} href={"?project=" + project.slug} data-slug={project.slug} data-cursor="VIEW"
                   aria-label={`${project.name} — ${project.type}. Open case study`}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); openProject(index); }}>
                   <div className="project-info">
@@ -249,28 +306,33 @@ function Portfolio() {
                     <p className="project-description">{project.description}</p>
                     <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                   </div>
-                  <motion.div layoutId={"art-" + project.slug} className="project-art" aria-hidden="true"><ProjectVisual kind={project.visual}/></motion.div>
+                  <motion.div layoutId={"art-" + project.slug} className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
                 </a></Tilt>
               </Reveal>
             ))}
+            <a className="project-end" href={site.github} target="_blank" rel="noreferrer" data-cursor="OPEN">
+              <small>{String(site.productsBuilt)}+ PRODUCTS BUILT</small>
+              <strong><Rich text={t.work.more} /></strong>
+              <span className="project-arrow"><ArrowUpRight size={26}/></span>
+            </a>
+          </HScroll>
+          <div className="section-wrap">
+            <Reveal className="work-footer"><span>{t.work.footer}</span><a href={site.github} target="_blank" rel="noreferrer">{t.work.github} <ArrowUpRight size={15}/></a></Reveal>
           </div>
-          <Reveal className="work-footer"><span>BUILT WITH CURIOSITY AND A HEALTHY RESPECT FOR EDGE CASES.</span><a href={site.github} target="_blank" rel="noreferrer">MORE ON GITHUB <ArrowUpRight size={15}/></a></Reveal>
         </section>
 
         <Services />
 
         <section className="about-section section-wrap" id="about" aria-labelledby="about-title">
           <Reveal className="about-grid">
-            <div className="about-label"><p className="eyebrow">A LITTLE ABOUT ME</p><span className="about-number">[ 02 — PROFILE ]</span></div>
+            <div className="about-label"><p className="eyebrow">{t.about.eyebrow}</p><span className="about-number">[ 02 — PROFILE ]</span></div>
             <div className="about-content">
-              <h2 id="about-title">I care about the <i>whole system.</i></h2>
-              <p className="about-lead">Not just shipping code. Understanding the problem, designing the right solution, and making sure it keeps working long after launch.</p>
-              <p className="about-copy">I’m a software engineer with {yearsOfExperience()}+ years building, integrating, deploying and supporting systems across fintech, payments, e-commerce, ERP and POS. My work moves between backend services, APIs, databases, cloud infrastructure and the user experience that ties everything together, from first requirements to production support. I hold a BSc in Software Engineering (AUCA) and an Advanced Diploma in IT (IPRC Kigali).</p>
-              <div className="stat-row"><Counter to={yearsOfExperience()} suffix="+" label="YEARS SHIPPING" /><Counter to={site.productsBuilt} suffix="+" label="PRODUCTS BUILT" /><Counter to={skillCount} label="TECHNOLOGIES" /></div>
+              <h2 id="about-title"><Rich text={t.about.title} /></h2>
+              <p className="about-lead">{t.about.lead}</p>
+              <p className="about-copy">{t.about.copy(yearsOfExperience())}</p>
+              <div className="stat-row"><Counter to={yearsOfExperience()} suffix="+" label={t.about.years} /><Counter to={site.productsBuilt} suffix="+" label={t.about.products} /><Counter to={skillCount} label={t.about.tech} /></div>
               <div className="about-facts">
-                <div><span>01</span><strong>Product-minded</strong><p>Start with the real problem. Build what matters.</p></div>
-                <div><span>02</span><strong>Infrastructure-aware</strong><p>Reliable systems are part of the product.</p></div>
-                <div><span>03</span><strong>Always learning</strong><p>Curious about the next layer of the stack.</p></div>
+                {t.about.facts.map((f, i) => <div key={i}><span>0{i + 1}</span><strong>{f.title}</strong><p>{f.body}</p></div>)}
               </div>
             </div>
           </Reveal>
@@ -282,30 +344,33 @@ function Portfolio() {
 
         <section className="oss-section section-wrap" id="open-source" aria-labelledby="oss-title">
           <Reveal className="section-heading">
-            <div><p className="eyebrow">OPEN SOURCE / LIVE</p><h2 id="oss-title">Recently <i>shipped.</i></h2></div>
-            <p className="section-aside">Pulled live from GitHub.<br/>What I’ve been pushing lately.</p>
+            <div><p className="eyebrow">OPEN SOURCE / LIVE</p><h2 id="oss-title"><Rich text={t.oss.title} /></h2></div>
+            <p className="section-aside"><Rich text={t.oss.aside} /></p>
           </Reveal>
           <GitHubActivity />
         </section>
 
+        <Notes onOpen={openNote} />
+        <Testimonials />
         <Faq />
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
           <Reveal className="contact-inner">
-            <div className="contact-top"><p className="eyebrow">HAVE A GOOD PROBLEM?</p><span>OPEN TO COLLABORATION ↗</span></div>
-            <h2 id="contact-title">Let’s make<br/><i>something matter.</i></h2>
+            <div className="contact-top"><p className="eyebrow">{t.contact.eyebrow}</p><span>{t.contact.open}</span></div>
+            <h2 id="contact-title"><Rich text={t.contact.title} /></h2>
             <div className="contact-email-row">
               <a className="contact-email" href={"mailto:" + site.email}>{site.email} <ArrowUpRight size={22}/></a>
-              <button type="button" className="copy-btn" onClick={() => copy(site.email, "Email address copied")} aria-label="Copy email address"><Copy size={16} /></button>
+              <button type="button" className="copy-btn" onClick={() => copy(site.email, t.contact.copy)} aria-label="Copy email address"><Copy size={16} /></button>
             </div>
             <ContactForm />
             <div className="contact-bottom">
-              <p>Interested in engineering, infrastructure, or products that solve real problems? I’d like to hear about it.</p>
+              <p>{t.contact.text}</p>
               <div className="social-links">
                 <a href={site.github} target="_blank" rel="noreferrer"><Code2 size={16}/> GitHub <ArrowUpRight size={14}/></a>
                 <a href={site.linkedin} target="_blank" rel="noreferrer"><span className="linkedin-mark" aria-hidden="true">in</span> LinkedIn <ArrowUpRight size={14}/></a>
                 <a href={"mailto:" + site.email}><Mail size={16}/> Email <ArrowUpRight size={14}/></a>
-                <a href={cvUrl()} download="Gilbert-Muhire-CV.pdf"><FileText size={16}/> Download CV <ArrowUpRight size={14}/></a>
+                <a href={cvUrl()} download="Gilbert-Muhire-CV.pdf"><FileText size={16}/> {t.contact.cv} <ArrowUpRight size={14}/></a>
+                <BookCall />
               </div>
             </div>
           </Reveal>
@@ -313,9 +378,10 @@ function Portfolio() {
       </main>
 
       <footer className="site-footer section-wrap">
+        <PeekEyes />
         <a href="#home" className="wordmark" aria-label="Back to top">GM<span>®</span></a>
-        <span>DESIGNED WITH INTENTION. BUILT WITH CODE.</span>
-        <a href="#home">BACK TO TOP <ArrowUpRight size={13}/></a>
+        <span>{t.footer.tagline}</span>
+        <a href="#home">{t.footer.top} <ArrowUpRight size={13}/></a>
         <span>© {site.name.toUpperCase()} {new Date().getFullYear()}</span>
       </footer>
       <BackToTop />
@@ -324,7 +390,12 @@ function Portfolio() {
         <AnimatePresence>
           {selected !== null && (
             <CaseStudy key="case" project={projects[selected]} total={projects.length} next={projects[(selected + 1) % projects.length]}
-              visual={<ProjectVisual kind={projects[selected].visual} />} onClose={closeProject} onNext={nextProject} />
+              visual={projects[selected].media ? <ShotVideo media={projects[selected].media!} name={projects[selected].name} /> : <ProjectVisual kind={projects[selected].visual} />} onClose={closeProject} onNext={nextProject} />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {noteSel !== null && (
+            <NoteView key="note" note={notes[noteSel]} next={notes[(noteSel + 1) % notes.length]} onClose={closeNote} onNext={nextNote} />
           )}
         </AnimatePresence>
         {paletteLoaded && <CommandPalette commands={commands} open={paletteOpen} setOpen={setPaletteOpen} />}
@@ -334,5 +405,5 @@ function Portfolio() {
 }
 
 export default function App() {
-  return <ToastProvider><Portfolio /></ToastProvider>;
+  return <I18nProvider><ToastProvider><Portfolio /></ToastProvider></I18nProvider>;
 }

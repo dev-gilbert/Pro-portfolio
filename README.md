@@ -44,3 +44,10 @@ Project artwork is created with CSS and HTML rather than external image dependen
 - Years of experience are counted automatically from `careerStartYear` in `src/data.ts` (2026 → 4+, 2027 → 5+), in Kigali time, on the page and in the printable résumé.
 - The downloadable CV is pre-built for each count in `public/cv/` from `resume/cv.html`. The site links the right one, and `/Gilbert-Muhire-CV.pdf` redirects to it (`api/cv.js`).
 - To change the CV text, edit `resume/cv.html` and run `python3 resume/build_cv.py`.
+
+## Things you can switch on in `src/data.ts`
+- **Book a call:** set `site.booking` to your Cal.com link and the button appears in the hero, contact section and command palette.
+- **Testimonials:** add real quotes to `testimonials`; the section appears automatically.
+- **Notes:** articles live in `src/notes.ts` (open at `/?note=<slug>`).
+- **Languages:** English, Kinyarwanda and French strings live in `src/i18n.tsx` (`?lang=rw` / `?lang=fr` links work too).
+- **Analytics:** turn on Web Analytics and Speed Insights in the Vercel dashboard; the scripts are already in `index.html`.

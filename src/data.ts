@@ -17,6 +17,9 @@ export const site = {
   /** Experience is counted in calendar years from here: 2026 → 4+, 2027 → 5+ (Kigali time). */
   careerStartYear: 2022,
   productsBuilt: 10,
+  /** Your Cal.com (or similar) booking link, e.g. "https://cal.com/gilbert-muhire/15min". Empty = button hidden. */
+  booking: "https://cal.com/muhire-gilbert-qh8fch/15min",
+  bookingLong: "https://cal.com/muhire-gilbert-qh8fch/30min",
 };
 
 /** Current year in Kigali, so the count flips at midnight on 1 January Rwanda time. */
@@ -52,7 +55,15 @@ export type Project = {
   visual: "studio" | "commerce" | "cloud";
   link: string;
   linkLabel: string;
+  team?: { name: string; role: string }[];
+  /** Real footage captured from the live site by .github/workflows/capture.yml (files in public/work/<slug>/). */
+  media?: { dir: string; domain: string; video: string; poster: string; mobile: string; shots: { file: string; label: string }[] };
 };
+
+const footage = (slug: string, domain: string, labels: string[]) => ({
+  dir: `/work/${slug}/`, domain, video: "tour.mp4", poster: "hero.jpg", mobile: "mobile.jpg",
+  shots: ["hero.jpg", "s1.jpg", "s2.jpg", "s3.jpg", "s4.jpg"].map((file, i) => ({ file, label: labels[i] })),
+});
 
 export const projects: Project[] = [
   {
@@ -72,6 +83,12 @@ export const projects: Project[] = [
     visual: "studio",
     link: "https://zebracode.app",
     linkLabel: "VISIT ZEBRACODE.APP",
+    media: footage("zebracode", "zebracode.app", ["Home", "Thirteen services, one team", "Six steps from idea to launch", "Products and design concepts", "ZEBRACODE Academy"]),
+    team: [
+      { name: "Muheto Hodal", role: "System Manager" },
+      { name: "Muhire Gilbert", role: "Software Design Engineer" },
+      { name: "Hakizimana Pascal", role: "UI/UX Designer" },
+    ],
   },
   {
     slug: "swiftmarket",
@@ -95,6 +112,7 @@ export const projects: Project[] = [
     visual: "commerce",
     link: "https://www.swiftmarket.app",
     linkLabel: "VISIT SWIFTMARKET.APP",
+    media: footage("swiftmarket", "swiftmarket.app", ["Home", "WhatsApp commerce", "Payments made for Africa", "Merchant dashboard", "From checkout to doorstep"]),
   },
   {
     slug: "cloudguard",
@@ -210,5 +228,35 @@ export const faq = [
   {
     q: "What’s the best way to reach you?",
     a: "Use the form below or email me directly. A short note about the problem, timeline and team is plenty to start.",
+  },
+];
+
+/**
+ * Real quotes only, from people who agreed to be quoted. The section stays hidden while this is empty.
+ * Example:
+ *   { quote: "Gilbert ...", name: "Muheto Hodal", role: "System Manager", org: "ZebraCode" },
+ *   { quote: "...", name: "Name withheld", role: "Colleague", org: "Algorithm Inc." },
+ */
+export type Testimonial = { quote: string; name: string; role: string; org: string; context: string };
+export const testimonials: Testimonial[] = [
+  {
+    quote: "I worked with Gilbert within the Ishyiga POS and ERP ecosystem, where he contributed to improving how businesses handled digital payments. Before the UrubutoPay integration, payment collection and confirmation involved manual processes. Gilbert's implementation introduced automated payment verification and transaction confirmation, allowing payments made through UrubutoPay to be reflected in the POS/ERP workflow without requiring the same manual collection and confirmation steps. This also made reconciliation easier and improved the overall payment experience for businesses. His contribution demonstrated how well-designed software integrations can solve real operational challenges.",
+    name: "Yvan Uwumukiza", role: "Software Developer · POS & ERP", org: "Ishyiga", context: "Algorithm Inc. / Ishyiga Software",
+  },
+  {
+    quote: "I collaborated with Gilbert on the software integration between UrubutoPay and Ishyiga POS/ERP. He demonstrated a hands-on approach to understanding the payment API documentation, implementing the integration and validating transaction flows. Our technical collaboration involved working through integration requirements and ensuring that payment statuses could be properly verified and communicated between the systems. His focus on reliable transaction handling and practical implementation helped deliver a smoother, more automated payment experience for businesses using the platform.",
+    name: "Gratien", role: "Software / Technical collaboration", org: "BK TechHouse", context: "UrubutoPay × Ishyiga integration",
+  },
+  {
+    quote: "I had the opportunity to work with Gilbert during the collaboration between BK TechHouse and Algorithm Inc. to bring UrubutoPay into the Ishyiga POS and ERP ecosystem. Throughout this engagement, Gilbert was actively involved in the technical discussions and implementation process, helping bridge the requirements between the two platforms. I appreciated his collaborative approach, responsiveness and willingness to work through challenges to move the integration forward. His contribution helped turn a business partnership into a practical payment solution for businesses.",
+    name: "Kevin", role: "Business collaboration · Partnership coordination", org: "BK TechHouse", context: "UrubutoPay × Ishyiga integration",
+  },
+  {
+    quote: "I've had the opportunity to work with Gilbert on projects at ZEBRACODE, where he has demonstrated a strong commitment to software engineering and problem-solving. He approaches challenges with a practical mindset, takes ownership of his responsibilities and works collaboratively to turn ideas and requirements into functional solutions. His ability to understand technical challenges and contribute to building reliable software makes him a valuable teammate.",
+    name: "Muheto Hodal", role: "System Manager", org: "ZEBRACODE", context: "ZEBRACODE team",
+  },
+  {
+    quote: "Working with Gilbert has been a valuable experience, particularly in seeing how he translates product ideas and requirements into practical software solutions. He understands the importance of collaboration between design and engineering and is willing to engage in discussions that improve the overall product experience. His technical knowledge, openness to feedback and focus on delivering functional solutions make collaboration productive.",
+    name: "Hakizimana Pascal", role: "UI/UX Designer", org: "ZEBRACODE", context: "ZEBRACODE team",
   },
 ];
