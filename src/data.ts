@@ -56,7 +56,14 @@ export type Project = {
   link: string;
   linkLabel: string;
   team?: { name: string; role: string }[];
+  /** Real footage captured from the live site by .github/workflows/capture.yml (files in public/work/<slug>/). */
+  media?: { dir: string; domain: string; video: string; poster: string; mobile: string; shots: { file: string; label: string }[] };
 };
+
+const footage = (slug: string, domain: string, labels: string[]) => ({
+  dir: `/work/${slug}/`, domain, video: "tour.mp4", poster: "hero.jpg", mobile: "mobile.jpg",
+  shots: ["hero.jpg", "s1.jpg", "s2.jpg", "s3.jpg", "s4.jpg"].map((file, i) => ({ file, label: labels[i] })),
+});
 
 export const projects: Project[] = [
   {
@@ -76,6 +83,7 @@ export const projects: Project[] = [
     visual: "studio",
     link: "https://zebracode.app",
     linkLabel: "VISIT ZEBRACODE.APP",
+    media: footage("zebracode", "zebracode.app", ["Home", "Thirteen services, one team", "Six steps from idea to launch", "Products and design concepts", "ZEBRACODE Academy"]),
     team: [
       { name: "Muheto Hodal", role: "System Manager" },
       { name: "Muhire Gilbert", role: "Software Design Engineer" },
@@ -104,6 +112,7 @@ export const projects: Project[] = [
     visual: "commerce",
     link: "https://www.swiftmarket.app",
     linkLabel: "VISIT SWIFTMARKET.APP",
+    media: footage("swiftmarket", "swiftmarket.app", ["Home", "WhatsApp commerce", "Payments made for Africa", "Merchant dashboard", "From checkout to doorstep"]),
   },
   {
     slug: "cloudguard",

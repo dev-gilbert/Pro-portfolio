@@ -20,6 +20,7 @@ import Reveal from "./components/Reveal";
 import HScroll from "./components/HScroll";
 import Hills from "./components/Hills";
 import GitHubActivity from "./components/GitHubActivity";
+import { ShotCard, ShotVideo } from "./components/Footage";
 import { BookCall, Notes, Testimonials } from "./components/People";
 import { notes } from "./notes";
 import { I18nProvider, LANGS, Rich, useI18n } from "./i18n";
@@ -305,7 +306,7 @@ function Portfolio() {
                     <p className="project-description">{project.description}</p>
                     <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
                   </div>
-                  <motion.div layoutId={"art-" + project.slug} className="project-art" aria-hidden="true"><ProjectVisual kind={project.visual}/></motion.div>
+                  <motion.div layoutId={"art-" + project.slug} className={"project-art" + (project.media ? " has-shot" : "")} aria-hidden="true">{project.media ? <ShotCard media={project.media} name={project.name} /> : <ProjectVisual kind={project.visual}/>}</motion.div>
                 </a></Tilt>
               </Reveal>
             ))}
@@ -389,7 +390,7 @@ function Portfolio() {
         <AnimatePresence>
           {selected !== null && (
             <CaseStudy key="case" project={projects[selected]} total={projects.length} next={projects[(selected + 1) % projects.length]}
-              visual={<ProjectVisual kind={projects[selected].visual} />} onClose={closeProject} onNext={nextProject} />
+              visual={projects[selected].media ? <ShotVideo media={projects[selected].media!} name={projects[selected].name} /> : <ProjectVisual kind={projects[selected].visual} />} onClose={closeProject} onNext={nextProject} />
           )}
         </AnimatePresence>
         <AnimatePresence>

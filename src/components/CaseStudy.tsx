@@ -5,6 +5,7 @@ import type { Project } from "../data";
 import { site } from "../data";
 import { useCopy } from "./Toast";
 import { lookAt } from "./Eyes";
+import { ShotGallery } from "./Footage";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const EXPAND = [0.76, 0, 0.24, 1] as const;
@@ -91,7 +92,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
           <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year}</b></div>
           <div><small>STACK</small><b>{project.tags.join(" · ")}</b></div>
         </motion.div>
-        <motion.div layoutId={"art-" + project.slug} className={"project-art case-art " + project.className} aria-hidden="true">{visual}</motion.div>
+        <motion.div layoutId={"art-" + project.slug} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
         <motion.div className="case-grid" {...fade(0.3)}>
           <div><small>01 — THE PROBLEM</small><p>{project.problem}</p></div>
           <div><small>02 — THE APPROACH</small><p>{project.approach}</p></div>
@@ -99,6 +100,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <motion.ul className="case-highlights" {...fade(0.35)}>
           {project.highlights.map((h, i) => <li key={h}><span>0{i + 1}</span>{h}</li>)}
         </motion.ul>
+        {project.media && <motion.div {...fade(0.38)}><ShotGallery media={project.media} name={project.name} /></motion.div>}
         {project.team && (
           <motion.div className="case-team" {...fade(0.4)}>
             <small>THE TEAM · AS LISTED ON {project.link.replace(/^https?:\/\/(www\.)?/, "").toUpperCase()}</small>
