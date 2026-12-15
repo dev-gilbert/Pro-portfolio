@@ -1,4 +1,4 @@
-import { GH_HIDE, GH_TOPIC, site } from "../data";
+import { archive, GH_HIDE, GH_TOPIC, site } from "../data";
 import { summarize } from "./readme";
 
 export type Repo = {
@@ -83,8 +83,15 @@ export function saveGitHub(d: { repos: Repo[]; profile: Profile | null }) {
   try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
 }
 
-/** What "Recently shipped" shows: repos tagged `portfolio`, or else the latest minus hidden ones. */
+/**
+ * What "Recently shipped" shows. Opt-in only, so a new repo never appears by itself:
+ * repos with the GitHub topic `portfolio`, or (until any repo has it) the repos listed in the archive.
+ * Anything in GH_HIDE is never shown.
+ */
 export function shipped(repos: Repo[], n = 6) {
-  const tagged = repos.filter((r) => r.topics?.includes(GH_TOPIC));
-  return (tagged.length ? tagged : repos.filter((r) => !GH_HIDE.includes(r.name) && !r.archived)).slice(0, n);
+  const visible = repos.filter((r) => !GH_HIDE.some((h) => h.toLowerCase() === r.name.toLowerCase()));
+  const tagged = visible.filter((r) => r.topics?.includes(GH_TOPIC));
+  if (tagged.length) return tagged.slice(0, n);
+  const listed = new Set(archive.flatMap((a) => (a.repo ? [a.repo.toLowerCase()] : [])));
+  return visible.filter((r) => listed.has(r.name.toLowerCase())).slice(0, n);
 }

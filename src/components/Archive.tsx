@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
-import { archive, GH_TOPIC, HOME_TITLE, site, type ArchiveItem } from "../data";
+import { archive, GH_HIDE, GH_TOPIC, HOME_TITLE, site, type ArchiveItem } from "../data";
 import { addSummaries, describe, loadGitHub, repoUrl, saveGitHub, type Repo } from "../lib/github";
 
 const EXPAND = [0.76, 0, 0.24, 1] as const;
@@ -15,7 +15,7 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\
 function extraFromTopics(repos: Repo[]): ArchiveItem[] {
   const listed = new Set(archive.map((a) => a.repo?.toLowerCase()));
   return repos
-    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()))
+    .filter((r) => r.topics?.includes(GH_TOPIC) && !listed.has(r.name.toLowerCase()) && !GH_HIDE.some((h) => h.toLowerCase() === r.name.toLowerCase()))
     .map((r) => ({ name: r.name.replace(/[-_]+/g, " "), year: r.created_at.slice(0, 4), kind: "Open source" as const, tech: r.language ? [r.language] : [], repo: r.name, link: r.homepage || undefined }));
 }
 
@@ -56,7 +56,7 @@ export default function Archive({ onClose }: { onClose: () => void }) {
     return () => { alive = false; };
   }, []);
 
-  const all = useMemo(() => [...archive, ...extra], [extra]);
+  const all = useMemo(() => [...archive, ...extra].filter((a) => !a.repo || !GH_HIDE.some((h) => h.toLowerCase() === a.repo!.toLowerCase())), [extra]);
   const rows = kind === "All" ? all : all.filter((a) => a.kind === kind);
   const count = (k: Kind) => (k === "All" ? all.length : all.filter((a) => a.kind === k).length);
 
