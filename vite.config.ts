@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
-import { renderPages, sitemap } from "./build/prerender";
+import { renderPages, rss, sitemap } from "./build/prerender";
 
 /** Emits /work/<slug>/ and /notes/<slug>/ pages plus sitemap.xml, built from the final index.html. */
 function seoPages(): Plugin {
@@ -15,6 +15,7 @@ function seoPages(): Plugin {
       const template = String(index.source);
       for (const p of renderPages(template)) this.emitFile({ type: "asset", fileName: p.fileName, source: p.html });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+      this.emitFile({ type: "asset", fileName: "rss.xml", source: rss() });
     },
   };
 }

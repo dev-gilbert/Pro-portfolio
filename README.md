@@ -51,3 +51,14 @@ Project artwork is created with CSS and HTML rather than external image dependen
 - **Notes:** articles live in `src/notes.ts` (open at `/?note=<slug>`).
 - **Languages:** English, Kinyarwanda and French strings live in `src/i18n.tsx` (`?lang=rw` / `?lang=fr` links work too).
 - **Analytics:** turn on Web Analytics and Speed Insights in the Vercel dashboard; the scripts are already in `index.html`.
+
+## Keeping it current
+
+All in `src/data.ts`:
+
+- **Now** (`now`): change the lines and set `updated` to today's date whenever something changes. The site shows "Updated N days ago".
+- **Archive** (`archive`): one entry per thing you've built, newest first. Entries with a `repo` pick up the GitHub description, or the first paragraph of the README, automatically.
+- **Recently shipped** (`GH_TOPIC`, `GH_HIDE`): add the topic `portfolio` to a repo on GitHub (repo page → ⚙ next to About → Topics) to choose what's shown. Tagged repos not in the archive are added to it automatically.
+- **Working hours** (`hours`): Kigali hours used for the "I'll reply tomorrow morning" line on the contact section.
+
+Generated on every deploy: `/rss.xml` (notes feed), `/archive` (crawlable page), `sitemap.xml`. The contributions grid is read from GitHub by `api/contributions.js` and cached for 6 hours.

@@ -263,3 +263,72 @@ export const testimonials: Testimonial[] = [
     name: "Hakizimana Pascal", role: "UI/UX Designer", org: "ZEBRACODE", context: "ZEBRACODE team",
   },
 ];
+
+/* ───────────────────────── Recently shipped (GitHub) ───────────────────────── */
+
+/**
+ * Pick what "Recently shipped" shows: add the topic `portfolio` to a repo on GitHub
+ * (repo page → ⚙ next to About → Topics). If at least one repo has it, only tagged repos
+ * appear; otherwise the latest pushed repos do, minus the ones below.
+ */
+export const GH_TOPIC = "portfolio";
+export const GH_HIDE = ["dev-gilbert", "Pro-portfolio", "My_Portfolio", "portfolio"];
+
+/* ───────────────────────── Now ───────────────────────── */
+
+/** "What I'm doing now". Change the lines and the date whenever it changes. */
+export const now = {
+  updated: "2026-12-15",
+  items: [
+    { label: "Building", text: "SwiftMarket, getting the commerce platform ready for its Rwanda pilot: Mobile Money payments, WhatsApp ordering and delivery tracking." },
+    { label: "Running", text: "ZebraCode with Muheto Hodal and Hakizimana Pascal: client projects and the ZEBRACODE Academy courses." },
+    { label: "At work", text: "Ishyiga POS/ERP at Algorithm Inc.: payments, RRA tax reporting integrations and production infrastructure." },
+    { label: "Looking for", text: "My next role in backend, payments, infrastructure or product engineering — remote or in Kigali." },
+    // { label: "Learning", text: "…" },
+  ],
+};
+
+/* ───────────────────────── Archive ───────────────────────── */
+
+export type ArchiveItem = {
+  name: string;
+  year: string;
+  kind: "Product" | "Work" | "Open source";
+  /** One line. For repos, leave it out to use the GitHub description or README summary. */
+  line?: string;
+  tech: string[];
+  link?: string;
+  /** GitHub repo name under site.githubUser; adds a source link and the live description. */
+  repo?: string;
+};
+
+/**
+ * Everything I've built, newest first. Repos tagged `portfolio` on GitHub that aren't listed
+ * here are added automatically at the bottom.
+ */
+export const archive: ArchiveItem[] = [
+  { name: "ZebraCode", year: "2026", kind: "Product", line: "Kigali technology studio: 13 services, a delivery process from discovery to support, and the ZEBRACODE Academy.", tech: ["Web & mobile", "UI/UX", "AI training"], link: "https://zebracode.app" },
+  { name: "SwiftMarket", year: "2026", kind: "Product", line: "Commerce platform for Africa: storefront, WhatsApp ordering, Mobile Money, inventory and delivery in one dashboard.", tech: ["Commerce", "Mobile Money", "WhatsApp", "AI"], link: "https://www.swiftmarket.app" },
+  { name: "CloudGuard Africa", year: "2026", kind: "Product", line: "Multi-tenant platform for monitoring and securing cloud and server infrastructure.", tech: ["Next.js", "FastAPI", "PostgreSQL", "Redis", "Go"] },
+  { name: "MedHub", year: "2026", kind: "Open source", tech: [], repo: "MedHub" },
+  { name: "ERP", year: "2026", kind: "Open source", tech: [], repo: "ERP" },
+  { name: "Umurava community resilience", year: "2026", kind: "Open source", tech: [], repo: "umurava-community-resilience" },
+  { name: "Virtual store commerce", year: "2026", kind: "Open source", tech: ["Python"], repo: "virtual-store-commerce" },
+  { name: "Ishyiga POS/ERP", year: "2023–now", kind: "Work", line: "Contributions to POS/ERP platforms used by 600+ people a day, kept at 99.9% uptime through peak trading.", tech: ["ERP / POS", "Python", "PostgreSQL", "Cloud"] },
+  { name: "UrubutoPay integration", year: "2023–now", kind: "Work", line: "Live digital payments in Ishyiga ERP/POS, alongside cash.", tech: ["Payments", "APIs"] },
+  { name: "RRA tax reporting integration", year: "2023–now", kind: "Work", line: "Integrations with Rwanda Revenue Authority services to make tax reporting reliable.", tech: ["Tax reporting", "APIs"] },
+  { name: "Issue reporting", year: "2025", kind: "Open source", tech: ["HTML"], repo: "Issue-Reporting" },
+  { name: "Smart file management system", year: "2025", kind: "Open source", tech: ["Java"], repo: "Smart-File-Management-System" },
+  { name: "Todo app", year: "2025", kind: "Open source", tech: ["TypeScript"], repo: "Todo-App" },
+  { name: "Finance tracker", year: "2024", kind: "Open source", tech: ["TypeScript"], repo: "Finance-Tracker" },
+  { name: "VR interview simulation", year: "2024", kind: "Open source", tech: ["TypeScript"], repo: "VR_PROJECT", link: "https://vr-interview-simulation.vercel.app" },
+  { name: "Final project", year: "2023", kind: "Open source", tech: ["JavaScript"], repo: "finalProject", link: "https://final-project-gboy21.vercel.app" },
+  { name: "Fuel app", year: "2022", kind: "Open source", tech: [], repo: "fuel-app" },
+  { name: "Restaurant", year: "2022", kind: "Open source", tech: ["JavaScript"], repo: "Restaurant" },
+  { name: "E-commerce", year: "2022", kind: "Open source", tech: ["PHP"], repo: "Ecommerce" },
+];
+
+/* ───────────────────────── Working hours ───────────────────────── */
+
+/** Kigali hours when I usually answer messages (24h clock), Monday–Friday plus Saturday morning. */
+export const hours = { tz: "Africa/Kigali", start: 8, end: 20, days: [1, 2, 3, 4, 5], saturdayEnd: 13 };

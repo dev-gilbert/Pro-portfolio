@@ -4,7 +4,7 @@
  * Block types: { h } heading, { p } paragraph, { ul } bullet list, { quote } pull quote.
  */
 export type Block = { h: string } | { p: string } | { ul: string[] } | { quote: string };
-export type Note = { slug: string; title: string; dek: string; date: string; read: string; tags: string[]; body: Block[] };
+export type Note = { slug: string; title: string; dek: string; date: string; /** ISO date, used by the RSS feed. */ published: string; read: string; tags: string[]; body: Block[] };
 
 export const notes: Note[] = [
   {
@@ -12,6 +12,7 @@ export const notes: Note[] = [
     title: "Adding Mobile Money to a POS that still takes cash",
     dek: "What integrating UrubutoPay into Ishyiga ERP/POS taught me about payments that have to work on a busy shop floor.",
     date: "Dec 2026",
+    published: "2026-12-14",
     read: "5 min",
     tags: ["Payments", "POS / ERP", "Rwanda"],
     body: [
@@ -42,6 +43,7 @@ export const notes: Note[] = [
     title: "Tax reporting you can trust: lessons from RRA integrations",
     dek: "Working on Rwanda Revenue Authority integrations meant treating every report as something a business may one day have to defend.",
     date: "Dec 2026",
+    published: "2026-12-14",
     read: "4 min",
     tags: ["Integrations", "Compliance", "Support"],
     body: [
@@ -66,6 +68,7 @@ export const notes: Note[] = [
     title: "Building SwiftMarket for 3G and an entry-level Android phone",
     dek: "Commerce software for Africa has to start from how merchants actually sell: on WhatsApp, with Mobile Money, on the phones they already own.",
     date: "Dec 2026",
+    published: "2026-12-14",
     read: "4 min",
     tags: ["SwiftMarket", "Performance", "Product"],
     body: [

@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarClock } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Rss } from "lucide-react";
 import Reveal from "./Reveal";
 import { site, testimonials } from "../data";
 import { notes } from "../notes";
@@ -11,7 +11,8 @@ export function Notes({ onOpen }: { onOpen: (i: number) => void }) {
     <section className="notes-section section-wrap" id="notes" aria-labelledby="notes-title">
       <Reveal className="section-heading">
         <div><p className="eyebrow">{t.notes.eyebrow}</p><h2 id="notes-title"><Rich text={t.notes.title} /></h2>{t.notes.english && <p className="lang-note">{t.notes.english}</p>}</div>
-        <p className="section-aside"><Rich text={t.notes.aside} /></p>
+        <div className="section-aside notes-aside"><p><Rich text={t.notes.aside} /></p>
+          <a className="rss-link" href="/rss.xml" target="_blank" rel="noreferrer" title="Subscribe with any RSS reader"><Rss size={14} /> RSS</a></div>
       </Reveal>
       <div className="notes-list">
         {notes.map((n, i) => (
