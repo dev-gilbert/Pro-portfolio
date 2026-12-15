@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-15T11:06:10.742Z",
+  "capturedAt": "2026-12-15T11:09:07.121Z",
   "sites": {
     "zebracode": {
       "shots": [
@@ -21,7 +21,7 @@
         },
         {
           "file": "s4.jpg",
-          "label": "ZEBRACODE Academy"
+          "label": "Practical courses in web and mobile development"
         }
       ],
       "video": "tour.mp4",
