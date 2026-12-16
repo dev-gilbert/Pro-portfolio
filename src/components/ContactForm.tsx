@@ -29,6 +29,8 @@ export default function ContactForm() {
     setErrors(errs);
     if (Object.keys(errs).length) { setShake((s) => s + 1); return; }
     setStatus("sending");
+    // Keep a copy for `admin messages` in the site's terminal. Never blocks or breaks sending.
+    fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, message }), keepalive: true }).catch(() => {});
     if (!KEY) { // No form service configured: fall back to the visitor's email app.
       window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Portfolio message from " + name)}&body=${encodeURIComponent(message + "\n\n— " + name + " (" + email + ")")}`;
       setTimeout(() => setStatus("sent"), 600);

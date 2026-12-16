@@ -19,10 +19,29 @@ export type TerminalActions = {
 };
 
 type Line = { kind: "in" | "out" | "err" | "ok"; text: ReactNode };
-type AdminAction = { action: "hide" | "show" | "list" | "hide-all" | "show-all"; repo?: string };
+type AdminAction = { action: "hide" | "show" | "list" | "hide-all" | "show-all"; repo?: string }
+  | { action: "messages" } | { action: "read" | "delete"; n: number };
 
 /** Kept in memory for this tab only (never written to storage). */
 const adminPassword: { current: string | null } = { current: null };
+
+type MsgSummary = { id: string; at: string; name: string; email: string; preview: string; read: boolean };
+type Msg = { id: string; at: string; name: string; email: string; message: string; read: boolean };
+/** Message ids from the last `admin messages`, so `admin read 2` knows which one #2 is. */
+let lastList: string[] = [];
+
+const when = (iso: string) => new Date(iso).toLocaleString("en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** Call /api/messages with the admin password. */
+async function adminMessages(password: string, body: { action: "list" | "read" | "delete"; id?: string }) {
+  const r = await fetch("/api/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { status: r.status, data: data as { total?: number; unread?: number; messages?: MsgSummary[]; message?: Msg; error?: string } };
+}
 
 /** Call /api/hidden with the admin password. */
 async function admin(password: string, body: AdminAction) {
@@ -167,11 +186,14 @@ export default function Terminal(a: TerminalActions) {
       case "admin": {
         const [sub, name] = [args[0]?.toLowerCase(), args[1]];
         if (sub === "logout") { password.current = null; return [ok("Logged out of admin.")]; }
+        const n = Number(name);
         const act: AdminAction | null =
-          (sub === "hide" || sub === "show") && /^(all|--all|\*)$/i.test(name ?? "") ? { action: sub === "hide" ? "hide-all" : "show-all" }
+          sub === "messages" || sub === "msgs" || sub === "inbox" ? { action: "messages" }
+          : (sub === "read" || sub === "delete") && Number.isInteger(n) && n > 0 ? { action: sub, n }
+          : (sub === "hide" || sub === "show") && /^(all|--all|\*)$/i.test(name ?? "") ? { action: sub === "hide" ? "hide-all" : "show-all" }
           : (sub === "hide" || sub === "show") && name ? { action: sub, repo: name.replace(/^.*github\.com\/[^/]+\//, "").replace(/\/$/, "") }
           : sub === "hidden" || sub === "list" ? { action: "list" } : null;
-        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hide all      hide every repo, including future ones", "admin show all      show everything again", "admin hidden        list hidden repos", "admin logout        forget the password");
+        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hide all      hide every repo, including future ones", "admin show all      show everything again", "admin hidden        list hidden repos", "admin messages      messages from the contact form", "admin read <n>      read message n", "admin delete <n>    delete message n", "admin logout        forget the password");
         if (password.current) { void doAdmin(act, password.current); return []; }
         setTimeout(() => setAskPassword(act), 0);
         return out("Admin access needed.");
@@ -193,9 +215,47 @@ export default function Terminal(a: TerminalActions) {
 
   const print = (...l: Line[]) => setLines((x) => [...x, ...l]);
 
+  const doMessages = async (act: Extract<AdminAction, { action: "messages" | "read" | "delete" }>, pw: string) => {
+    if (act.action !== "messages" && !lastList[act.n - 1]) {
+      print(err(lastList.length ? `There's no message #${act.n}. Run admin messages to see the list.` : "Run admin messages first, then admin read <n>."));
+      return;
+    }
+    const { status, data } = act.action === "messages"
+      ? await adminMessages(pw, { action: "list" })
+      : await adminMessages(pw, { action: act.action, id: lastList[act.n - 1] });
+    if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
+    if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }
+    password.current = pw;
+
+    if (act.action === "messages") {
+      const list = data.messages ?? [];
+      lastList = list.map((m) => m.id);
+      if (!list.length) { print(...out("No messages yet.")); return; }
+      print(ok(`${data.total} message${data.total === 1 ? "" : "s"}${data.unread ? `, ${data.unread} new` : ""}${(data.total ?? 0) > list.length ? ` (newest ${list.length} shown)` : ""}`));
+      print(...list.map((m, i) => ({ kind: "out" as const, text: (
+        <span className={"term-msg" + (m.read ? "" : " is-new")}>
+          <b>{String(i + 1).padStart(2, " ")}</b> {m.read ? " " : "•"} <span>{when(m.at)}</span> <strong>{m.name}</strong> <em>{m.preview}{m.preview.length >= 70 ? "…" : ""}</em>
+        </span>) })));
+      print(...out("admin read <n> to open one."));
+    } else if (act.action === "read" && data.message) {
+      const m = data.message;
+      print({ kind: "out", text: (
+        <span className="term-msg-full">
+          <span>#{act.n} · {when(m.at)}</span>
+          <strong>{m.name} &lt;<a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message on my portfolio")}`}>{m.email}</a>&gt;</strong>
+          <span className="term-msg-body">{m.message}</span>
+        </span>) });
+      print(...out(`Reply: click the email above · admin delete ${act.n} to remove it`));
+    } else if (act.action === "delete") {
+      lastList = lastList.filter((_, i) => i !== act.n - 1);
+      print(ok(`✔ Message #${act.n} deleted. ${data.total} left. (Numbers changed: run admin messages again.)`));
+    }
+  };
+
   const doAdmin = async (act: AdminAction, pw: string) => {
     setBusy(true);
     try {
+      if (act.action === "messages" || act.action === "read" || act.action === "delete") { await doMessages(act, pw); return; }
       const { status, data } = await admin(pw, act);
       if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
       if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }

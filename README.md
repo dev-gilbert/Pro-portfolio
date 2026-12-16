@@ -73,10 +73,15 @@ admin show MedHub      # undo
 admin hide all         # hide every repo, including ones you create later
 admin show all         # make everything visible again (also clears single hides)
 admin hidden           # list what's hidden
+admin messages         # messages sent from the contact form (newest 20, • = new)
+admin read 2           # open message 2 (marks it read; click the email to reply)
+admin delete 2         # delete message 2
 admin logout           # forget the password in this tab
 ```
 
 The first admin command asks for your password; it's kept in memory until the tab closes. Changes apply to every visitor within about 10 seconds, with no redeploy. The site only publishes fingerprints of hidden names, never the names. Five wrong passwords lock that visitor out for 15 minutes.
+
+Every contact-form message is still emailed through Web3Forms; the site also keeps a copy (newest 500, max 5 per visitor per hour) in the same Upstash store so you can read it from the terminal.
 
 One-time setup in Vercel:
 1. **Storage → Create Database → Upstash for Redis** (free plan is plenty), then connect it to this project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
