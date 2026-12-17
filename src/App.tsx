@@ -384,7 +384,14 @@ function Portfolio() {
         <section className="about-section section-wrap" id="about" aria-labelledby="about-title">
           <Reveal className="about-grid">
             <div className="about-label"><p className="eyebrow">{t.about.eyebrow}</p><span className="about-number">[ 02 — PROFILE ]</span>
-              <p className="about-name"><strong>Gilbert Muhire</strong><span>MUHIRE Gilbert · Kigali, Rwanda</span></p></div>
+              <figure className="about-photo">
+                <picture>
+                  <source type="image/webp" srcSet="/gilbert-muhire-400.webp 400w, /gilbert-muhire-800.webp 800w" sizes="(max-width: 900px) 160px, 220px" />
+                  <img src="/gilbert-muhire-400.jpg" srcSet="/gilbert-muhire-400.jpg 400w, /gilbert-muhire-800.jpg 800w" sizes="(max-width: 900px) 160px, 220px"
+                    alt="Gilbert Muhire (Muhire Gilbert), software engineer in Kigali, Rwanda" width={400} height={500} loading="lazy" decoding="async" />
+                </picture>
+                <figcaption className="about-name"><strong>Gilbert Muhire</strong><span>MUHIRE Gilbert · Kigali, Rwanda</span></figcaption>
+              </figure></div>
             <div className="about-content">
               <h2 id="about-title"><Rich text={t.about.title} /></h2>
               <p className="about-lead">{t.about.lead}</p>
