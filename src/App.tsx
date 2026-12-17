@@ -383,7 +383,8 @@ function Portfolio() {
 
         <section className="about-section section-wrap" id="about" aria-labelledby="about-title">
           <Reveal className="about-grid">
-            <div className="about-label"><p className="eyebrow">{t.about.eyebrow}</p><span className="about-number">[ 02 — PROFILE ]</span></div>
+            <div className="about-label"><p className="eyebrow">{t.about.eyebrow}</p><span className="about-number">[ 02 — PROFILE ]</span>
+              <p className="about-name"><strong>Gilbert Muhire</strong><span>MUHIRE Gilbert · Kigali, Rwanda</span></p></div>
             <div className="about-content">
               <h2 id="about-title"><Rich text={t.about.title} /></h2>
               <p className="about-lead">{t.about.lead}</p>
@@ -443,7 +444,7 @@ function Portfolio() {
         <a href="#home" className="wordmark" aria-label="Back to top">GM<span>®</span></a>
         <span>{t.footer.tagline}</span>
         <a href="#home">{t.footer.top} <ArrowUpRight size={13}/></a>
-        <span>© {site.name.toUpperCase()} {new Date().getFullYear()}</span>
+        <span>© {site.name.toUpperCase()} (MUHIRE GILBERT) {new Date().getFullYear()}</span>
       </footer>
       <BackToTop />
       <Resume />

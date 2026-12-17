@@ -41,8 +41,8 @@ const en: Dict = {
   nightOwl: "Hello, night owl",
   forYou: "for you",
   hero: {
-    eyebrow: "SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER", line1: "HELLO,", line2: "WORLD", working: "WORKING EVERYWHERE",
-    intro: "I’m Gilbert, a software engineer turning complex problems into useful products, dependable systems, and thoughtful digital experiences.",
+    eyebrow: "GILBERT MUHIRE · SOFTWARE ENGINEER · BUILDER · SYSTEMS THINKER", line1: "HELLO,", line2: "WORLD", working: "WORKING EVERYWHERE",
+    intro: "I’m Gilbert Muhire, a software engineer in Kigali turning complex problems into useful products, dependable systems, and thoughtful digital experiences.",
     work: "See my work", resume: "Résumé", scroll: "SCROLL TO EXPLORE ↓", explore: "Explore selected work",
   },
   work: { eyebrow: "SELECTED WORK / 2024—26", title: "Ideas into *impact.*", aside: "A few things I’m building.\nMore than pixels, built for people.", footer: "BUILT WITH CURIOSITY AND A HEALTHY RESPECT FOR EDGE CASES.", more: "Everything\nI’ve *built.*", github: "MORE ON GITHUB", archive: "FULL ARCHIVE" },
@@ -100,8 +100,8 @@ const rw: Dict = {
   nightOwl: "Hello, night owl", // TODO: Kinyarwanda wording
   forYou: "iwawe",
   hero: {
-    eyebrow: "INJENIYERI WA POROGARAMU · UWUBAKA · UTEKEREZA KURI SISITEMU", line1: "MURAHO,", line2: "ISI", working: "NKORANA N’ABO AHO BARI HOSE",
-    intro: "Ndi Gilbert, injeniyeri wa porogaramu uhindura ibibazo bikomeye mo ibicuruzwa by’ingirakamaro, sisitemu zizewe n’ubunararibonye bwa digitale bwatekerejweho neza.",
+    eyebrow: "MUHIRE GILBERT · INJENIYERI WA POROGARAMU · UWUBAKA · UTEKEREZA KURI SISITEMU", line1: "MURAHO,", line2: "ISI", working: "NKORANA N’ABO AHO BARI HOSE",
+    intro: "Ndi Muhire Gilbert, injeniyeri wa porogaramu uhindura ibibazo bikomeye mo ibicuruzwa by’ingirakamaro, sisitemu zizewe n’ubunararibonye bwa digitale bwatekerejweho neza.",
     work: "Reba ibyo nakoze", resume: "CV", scroll: "MANUKA UREBE ↓", explore: "Reba imishinga yatoranyijwe",
   },
   work: { eyebrow: "IMISHINGA YATORANYIJWE / 2024—26", title: "Ibitekerezo bivamo *impinduka.*", aside: "Bimwe mu byo ndimo kubaka.\nBirenze amashusho, byubakiwe abantu.", footer: "BYUBATSWE MU MATSIKO NO KWITA KU TUNTU DUTO.", more: "Ibyo nubatse\n*byose.*", github: "IBINDI KURI GITHUB", archive: "IBYO NUBATSE BYOSE" },
@@ -159,8 +159,8 @@ const fr: Dict = {
   nightOwl: "Salut, oiseau de nuit",
   forYou: "chez vous",
   hero: {
-    eyebrow: "INGÉNIEUR LOGICIEL · BÂTISSEUR · PENSÉE SYSTÈME", line1: "BONJOUR,", line2: "LE MONDE", working: "EN REMOTE, PARTOUT",
-    intro: "Je suis Gilbert, ingénieur logiciel : je transforme des problèmes complexes en produits utiles, en systèmes fiables et en expériences numériques soignées.",
+    eyebrow: "GILBERT MUHIRE · INGÉNIEUR LOGICIEL · BÂTISSEUR · PENSÉE SYSTÈME", line1: "BONJOUR,", line2: "LE MONDE", working: "EN REMOTE, PARTOUT",
+    intro: "Je suis Gilbert Muhire, ingénieur logiciel à Kigali : je transforme des problèmes complexes en produits utiles, en systèmes fiables et en expériences numériques soignées.",
     work: "Voir mes projets", resume: "CV", scroll: "DÉFILEZ POUR EXPLORER ↓", explore: "Voir les projets",
   },
   work: { eyebrow: "PROJETS CHOISIS / 2024—26", title: "Des idées qui ont de *l’impact.*", aside: "Quelques projets en cours.\nPlus que des pixels, pensés pour les gens.", footer: "CONSTRUIT AVEC CURIOSITÉ ET UN SAIN RESPECT DES CAS LIMITES.", more: "Tout ce que\nj’ai *construit.*", github: "PLUS SUR GITHUB", archive: "TOUTES LES RÉALISATIONS" },

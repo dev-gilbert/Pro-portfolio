@@ -27,7 +27,16 @@ const experienceYears = String(kigaliYear - 2022);
 export default defineConfig({
   plugins: [
     react(),
-    { name: "experience-years", transformIndexHtml: (html) => html.split("%EXPERIENCE_YEARS%").join(experienceYears) },
+    { name: "experience-years", transformIndexHtml: (html) => html.split("%EXPERIENCE_YEARS%").join(experienceYears).split("%BUILD_DATE%").join(new Date().toISOString().slice(0, 10)) },
+    {
+      // Ownership tags for Google Search Console / Bing Webmaster Tools, set as env vars in Vercel.
+      name: "search-verification",
+      transformIndexHtml: (html) => {
+        const tag = (name: string, value?: string) => (value && /^[\w-]+$/.test(value) ? `<meta name="${name}" content="${value}" />` : "");
+        const tags = [tag("google-site-verification", process.env.GOOGLE_SITE_VERIFICATION), tag("msvalidate.01", process.env.BING_SITE_VERIFICATION)].filter(Boolean);
+        return html.replace("<!--search-verification-->", tags.join("\n    "));
+      },
+    },
     seoPages(),
   ],
   build: {
