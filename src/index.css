@@ -882,3 +882,8 @@ html.konami .contrib-cell.l1{opacity:.3}html.konami .contrib-cell.l2{opacity:.55
 .term-msg-full strong{font-weight:500}
 .term-msg-full a{color:#d7f36a;text-decoration:underline;text-underline-offset:2px}
 .term-msg-body{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+
+/* About: name card (also helps people searching either name order) */
+.about-name{display:flex;flex-direction:column;gap:4px;margin:26px 0 0}
+.about-name strong{font-size:18px;letter-spacing:-.04em;font-weight:700}
+.about-name span{font:10px var(--mono);letter-spacing:.06em;color:var(--soft)}

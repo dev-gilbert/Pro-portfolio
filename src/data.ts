@@ -4,7 +4,7 @@
  */
 
 /** Tab title of the home page (keep in sync with <title> in index.html). */
-export const HOME_TITLE = "Gilbert Muhire — Software Engineer in Kigali, Rwanda";
+export const HOME_TITLE = "Gilbert Muhire (Muhire Gilbert) — Software Engineer in Kigali, Rwanda";
 
 export const site = {
   name: "Gilbert Muhire",
