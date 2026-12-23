@@ -1188,3 +1188,8 @@ body{background-image:none}
 .arch-node.is-dim,.arch-edge.is-dim{opacity:.22}
 .arch figcaption{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}
 .arch figcaption span{opacity:.7}
+.jm-offrole{padding:14px 16px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--k-ind) 60%,var(--line));margin-bottom:6px}
+.jm-offrole strong{display:block;font-size:14px;margin-bottom:6px}
+.jm-offrole p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.jm-facts li.is-ask:before{content:"? ";color:var(--k-pro)}
+.jm-facts li.is-gap{color:var(--muted)}
