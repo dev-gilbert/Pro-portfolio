@@ -11,6 +11,8 @@ export const site = {
   role: "Software Engineer",
   url: "https://gilbertmuhire.zebracode.app",
   email: "muhiregilbert27@gmail.com",
+  /** Same number as on the CV. Shown in Recruiter Mode. */
+  phone: "+250 780 125 242",
   github: "https://github.com/dev-gilbert",
   githubUser: "dev-gilbert",
   linkedin: "https://linkedin.com/in/gilbert-muhire",
@@ -55,9 +57,16 @@ export type Project = {
   description: string;
   tags: string[];
   className: string;
-  visual: "studio" | "commerce" | "cloud";
+  visual: "studio" | "commerce" | "cloud" | "system";
+  /** Empty when there is no public link (e.g. client or employer systems). */
   link: string;
   linkLabel: string;
+  /** Professional = paid work for an employer; cofounded / independent = my own products. */
+  kind?: "professional" | "cofounded" | "independent";
+  /** For professional work: who it was for. */
+  employer?: string;
+  /** Shown on case studies of employer systems: what can and can't be shared. */
+  note?: string;
   team?: { name: string; role: string }[];
   /** Real footage captured from the live site by .github/workflows/capture.yml (files in public/work/<slug>/). */
   media?: { dir: string; domain: string; video: string; poster: string; mobile: string; shots: { file: string; label: string }[] };
@@ -71,6 +80,7 @@ const footage = (slug: string, domain: string, labels: string[]) => ({
 export const projects: Project[] = [
   {
     slug: "zebracode",
+    kind: "cofounded",
     number: "01",
     name: "ZebraCode",
     role: "Co-founder & software developer",
@@ -95,6 +105,7 @@ export const projects: Project[] = [
   },
   {
     slug: "swiftmarket",
+    kind: "cofounded",
     number: "02",
     name: "SwiftMarket",
     role: "Co-founder & software developer",
@@ -119,6 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cloudguard",
+    kind: "independent",
     number: "03",
     name: "CloudGuard",
     role: "Full-stack & infrastructure engineer",
@@ -191,7 +203,7 @@ export const experience = [
     tags: ["ERP / POS", "Payments", "RRA integration", "Cloud & DevOps", "Mentoring"],
   },
   {
-    date: "EARLIER",
+    date: "2026",
     place: "KIGALI, RWANDA",
     title: "Digital Strategy / IT & Customer Support",
     company: "TimTom Aviation",
@@ -199,7 +211,7 @@ export const experience = [
     tags: ["Digital operations", "Customer support"],
   },
   {
-    date: "EARLIER",
+    date: "2021 — 2022",
     place: "KIGALI, RWANDA",
     title: "IT Support / IT Operations",
     company: "Innovative Isiine",
@@ -213,7 +225,7 @@ export const education = [
   { title: "Advanced Diploma in Information Technology", place: "IPRC Kigali", date: "May 2023" },
 ];
 
-export const certifications = ["DevOps Advanced Certification — DTP", "Cisco CyberOps Associate — Cisco", "UI/UX Design — Solvit Africa"];
+export const certifications = ["DevOps Advanced Certification — DTP (2023)", "Cisco CyberOps Associate — Cisco (2023)", "UI/UX Design — Solvit Africa (2026)"];
 
 export const faq = [
   {

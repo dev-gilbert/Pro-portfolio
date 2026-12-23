@@ -5,7 +5,8 @@
  * image, structured data and the full text in the page, so Google can index it and
  * LinkedIn/WhatsApp show the right preview. The app itself then boots and opens the page.
  */
-import { archive, projects, site } from "../src/data";
+import { archive, cvUrl, projects, site, yearsOfExperience } from "../src/data";
+import { caseStudies, recruiter } from "../src/career";
 import { notes, type Block } from "../src/notes";
 
 export type Page = { fileName: string; html: string };
@@ -50,20 +51,22 @@ const person = { "@type": "Person", name: site.name, url: site.url + "/" };
 export function renderPages(template: string): Page[] {
   const out: Page[] = [];
 
-  for (const p of projects) {
+  for (const p of caseStudies) {
     const title = `${p.name} — ${p.type} | Case study by ${site.name}`;
     const description = trim(`${p.description} ${p.approach}`);
     const body = `
       <p><a href="/">← ${esc(site.name)}, ${esc(site.role)}</a></p>
       <h1>${esc(p.name)}</h1>
-      <p><strong>${esc(p.type)}</strong> · ${esc(p.role)} · ${esc(p.status ?? p.year)}</p>
+      <p><strong>${esc(p.type)}</strong> · ${esc(p.role)}${p.employer ? ` at ${esc(p.employer)}` : ""} · ${esc(p.status ?? p.year)}</p>
+      ${p.kind ? `<p>${p.kind === "professional" ? "Professional work" : p.kind === "cofounded" ? "Co-founded company" : "Independent product"}</p>` : ""}
+      ${p.note ? `<p><em>${esc(p.note)}</em></p>` : ""}
       <p>${esc(p.description)}</p>
       <h2>The problem</h2><p>${esc(p.problem)}</p>
       <h2>The approach</h2><p>${esc(p.approach)}</p>
       <ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
       <p>Stack: ${esc(p.tags.join(", "))}</p>
       ${p.team ? `<h2>The team</h2><ul>${p.team.map((m) => `<li>${esc(m.name)} — ${esc(m.role)}</li>`).join("")}</ul>` : ""}
-      <p><a href="${esc(p.link)}">${esc(p.linkLabel.toLowerCase())}</a></p>`;
+      ${p.link ? `<p><a href="${esc(p.link)}">${esc(p.linkLabel.toLowerCase())}</a></p>` : ""}`;
     out.push({
       fileName: `work/${p.slug}/index.html`,
       html: page(template, {
@@ -86,6 +89,31 @@ export function renderPages(template: string): Page[] {
       html: page(template, {
         path: `/notes/${n.slug}`, title, description: trim(n.dek), image: `/og/note-${n.slug}.png`, type: "article", body,
         jsonLd: { "@context": "https://schema.org", "@type": "BlogPosting", headline: n.title, description: n.dek, url: `${site.url}/notes/${n.slug}`, author: person, keywords: n.tags.join(", "), inLanguage: "en" },
+      }),
+    });
+  }
+  {
+    const years = yearsOfExperience();
+    const title = `${site.name} — Recruiter profile | ${recruiter.headline}`;
+    const description = trim(recruiter.summary(years));
+    const body = `
+      <p><a href="/">← Full portfolio</a></p>
+      <h1>Gilbert Muhire (MUHIRE Gilbert)</h1>
+      <p><strong>${esc(recruiter.headline)}</strong> · ${esc(site.location)} · ${years}+ years of experience · ${esc(recruiter.relocation)}</p>
+      <p><a href="${cvUrl()}">Download CV (PDF)</a> · <a href="mailto:${site.email}">${site.email}</a> · ${esc(site.phone)}</p>
+      <h2>Professional summary</h2><p>${esc(recruiter.summary(years))}</p>
+      <h2>Core competencies</h2><ul>${recruiter.competencies.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+      <h2>Employment history</h2>${recruiter.employment.map((j) => `<h3>${esc(j.title)} — ${esc(j.company)} (${esc(j.date.replace("NOW", "Present"))})</h3><p>${esc(j.body)}</p>`).join("")}
+      <h2>Selected achievements</h2><ul>${recruiter.achievements.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+      <h2>Certifications</h2><ul>${recruiter.certifications.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+      <h2>Education</h2><ul>${recruiter.education.map((e) => `<li>${esc(e.title)}, ${esc(e.place)} (${esc(e.date)})</li>`).join("")}</ul>
+      <h2>Case studies</h2><ul>${caseStudies.map((p) => `<li><a href="/work/${p.slug}">${esc(p.name)}</a> — ${esc(p.type)}</li>`).join("")}</ul>`;
+    out.push({
+      fileName: "recruiter/index.html",
+      html: page(template, {
+        path: "/recruiter", title, description, image: "/og-image.png", type: "profile", body,
+        jsonLd: { "@context": "https://schema.org", "@type": "ProfilePage", name: title, url: `${site.url}/recruiter`,
+          mainEntity: { "@id": `${site.url}/#person`, "@type": "Person", name: site.name, jobTitle: "Software Engineer", email: `mailto:${site.email}` } },
       }),
     });
   }
@@ -146,7 +174,7 @@ ${items.join("\n")}
 }
 
 export function sitemap(today = new Date().toISOString().slice(0, 10)) {
-  const urls = ["/", "/archive", ...projects.map((p) => `/work/${p.slug}`), ...notes.map((n) => `/notes/${n.slug}`)];
+  const urls = ["/", "/recruiter", "/archive", ...caseStudies.map((p) => `/work/${p.slug}`), ...notes.map((n) => `/notes/${n.slug}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${site.url}${u === "/" ? "/" : u}</loc><lastmod>${today}</lastmod><priority>${u === "/" ? "1.0" : "0.8"}</priority></url>`).join("\n")}

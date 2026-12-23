@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight, Code2, Copy, FileText, Mail, Menu, X } from "lucide-react";
-import ParticleCanvas from "./components/ParticleCanvas";
 import { isLowPower } from "./lib/device";
 import ThemeToggle from "./components/ThemeToggle";
 import SoundToggle from "./components/SoundToggle";
@@ -27,9 +26,13 @@ import { ShotCard, ShotVideo } from "./components/Footage";
 import { BookCall, Notes, Testimonials } from "./components/People";
 import { notes } from "./notes";
 import { I18nProvider, LANGS, Rich, useI18n } from "./i18n";
-import { Experience, Faq, Process, Resume, Services, Stack } from "./components/Sections";
+import { Faq, Process, Resume, Services, Stack } from "./components/Sections";
 import { ToastProvider, useCopy, useToast } from "./components/Toast";
 import { cvUrl, projects, site, skillCount, yearsOfExperience, type Project } from "./data";
+import { caseStudies } from "./career";
+import Ecosystem, { SystemVisual } from "./components/Ecosystem";
+import Timeline from "./components/Timeline";
+import RecruiterView from "./components/RecruiterView";
 
 // Only needed after interaction: keep them out of the initial bundle.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
@@ -38,7 +41,8 @@ const NoteView = lazy(() => import("./components/NoteView"));
 const Archive = lazy(() => import("./components/Archive"));
 const Terminal = lazy(() => import("./components/Terminal"));
 
-function ProjectVisual({ kind }: { kind: Project["visual"] }) {
+function ProjectVisual({ kind, project }: { kind: Project["visual"]; project?: Project }) {
+  if (kind === "system" && project) return <SystemVisual project={project} />;
   if (kind === "studio") {
     return <div className="visual-studio">
       <div className="studio-stripes" />
@@ -120,7 +124,7 @@ const pushPath = (path: string, state: object, mode: "push" | "replace") => {
 };
 const projectFromUrl = () => {
   const slug = slugFromUrl("work", "project");
-  const i = projects.findIndex((p) => p.slug === slug);
+  const i = caseStudies.findIndex((p) => p.slug === slug);
   return i >= 0 ? i : null;
 };
 // The cs/note flag means "this entry was pushed by the app, so Back returns to the home page".
@@ -137,6 +141,8 @@ const noteFromUrl = () => {
 const setNoteUrl = (slug: string | null, mode: "push" | "replace") =>
   pushPath(slug ? `/notes/${slug}` : "/", { note: !!slug && (mode === "push" || !!history.state?.note) }, mode);
 
+const recruiterFromUrl = () => /^\/recruiter\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("view") === "recruiter";
+
 const openResume = () => window.open(cvUrl(), "_blank", "noopener");
 
 const NAV = [
@@ -151,7 +157,7 @@ const NAV = [
 function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = useReducedMotion();
-  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null || noteFromUrl() !== null || /^\/archive\/?$/.test(location.pathname));
+  const [ready, setReady] = useState(() => skipIntro() || projectFromUrl() !== null || noteFromUrl() !== null || /^\/archive\/?$/.test(location.pathname) || recruiterFromUrl());
   const [introDone] = useState(ready); // decided once on load; Intro unmounts itself
   useSmoothScroll();
   const [selected, setSelected] = useState<number | null>(projectFromUrl);
@@ -164,14 +170,16 @@ function Portfolio() {
   const navLabel = (id: string) => (t.nav as Record<string, string>)[id] ?? id;
 
   // Case studies are deep-linkable: /work/<slug>
-  const openProject = useCallback((i: number) => { sound.whoosh(true); setProjectUrl(projects[i].slug, "push"); setSelected(i); }, []);
+  // `selected` indexes caseStudies; the first entries are the featured `projects`, so Work card i is case study i.
+  const openProject = useCallback((i: number) => { sound.whoosh(true); setProjectUrl(caseStudies[i].slug, "push"); setSelected(i); }, []);
+  const openCaseBySlug = useCallback((slug: string) => { const i = caseStudies.findIndex((p) => p.slug === slug); if (i >= 0) openProject(i); }, [openProject]);
   const closeProject = useCallback(() => {
     sound.whoosh(false);
     if (history.state?.cs) history.back();
     else { setProjectUrl(null, "replace"); setSelected(null); }
   }, []);
   const nextProject = useCallback(() => {
-    setSelected((s) => { const n = ((s ?? 0) + 1) % projects.length; setProjectUrl(projects[n].slug, "replace"); return n; });
+    setSelected((s) => { const n = ((s ?? 0) + 1) % caseStudies.length; setProjectUrl(caseStudies[n].slug, "replace"); return n; });
   }, []);
   // Notes are deep-linkable too: /notes/<slug>
   const [noteSel, setNoteSel] = useState<number | null>(noteFromUrl);
@@ -194,15 +202,30 @@ function Portfolio() {
     else { pushPath("/", {}, "replace"); setArchiveOpen(false); }
   }, []);
 
+  // Recruiter Mode lives at /recruiter (a shareable, prerendered page).
+  const [recruiter, setRecruiter] = useState(recruiterFromUrl);
+  const recruiterRef = useRef(recruiter);
+  recruiterRef.current = recruiter;
+  const toggleRecruiter = useCallback(() => {
+    const next = !recruiterRef.current;
+    sound.whoosh(next);
+    if (next) pushPath("/recruiter", { recruiter: true }, "push");
+    else if (history.state?.recruiter) history.back();
+    else pushPath("/", {}, "replace");
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    setMenuOpen(false);
+    setRecruiter(next);
+  }, []);
+
   // Old ?project= / ?note= links: show the new address without adding a history entry.
   useEffect(() => {
-    if (selected !== null && !location.pathname.startsWith("/work/")) setProjectUrl(projects[selected].slug, "replace");
+    if (selected !== null && !location.pathname.startsWith("/work/")) setProjectUrl(caseStudies[selected].slug, "replace");
     else if (noteSel !== null && !location.pathname.startsWith("/notes/")) setNoteUrl(notes[noteSel].slug, "replace");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); setArchiveOpen(/^\/archive\/?$/.test(location.pathname)); };
+    const pop = () => { setSelected(projectFromUrl()); setNoteSel(noteFromUrl()); setArchiveOpen(/^\/archive\/?$/.test(location.pathname)); setRecruiter(recruiterFromUrl()); };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
@@ -255,10 +278,11 @@ function Portfolio() {
     ...notes.map((n, i) => ({ id: "note-" + n.slug, label: "Read: " + n.title, hint: "Note", run: () => openNote(i),
       text: [n.dek, n.tags.join(" "), ...n.body.map((b) => ("h" in b ? b.h : "p" in b ? b.p : "ul" in b ? b.ul.join(" ") : b.quote))].join(" ") })),
     { id: "archive", label: "Open the archive: everything I've built", hint: "Work", run: () => openArchive() },
+    { id: "recruiter", label: "Recruiter Mode: concise professional profile", hint: "View", run: () => toggleRecruiter() },
     { id: "rss", label: "Subscribe to notes (RSS)", hint: "Notes", run: () => window.open("/rss.xml", "_blank", "noopener") },
     ...(site.booking ? [{ id: "book", label: "Book a 15-minute call", hint: "Calendar", run: () => window.open(site.booking, "_blank", "noopener") }] : []),
     ...(site.bookingLong ? [{ id: "book-long", label: "Book a 30-minute call", hint: "Calendar", run: () => window.open(site.bookingLong, "_blank", "noopener") }] : []),
-    ...projects.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i),
+    ...caseStudies.map((p, i) => ({ id: "open-" + p.slug, label: "Open " + p.name, hint: "Case study", run: () => openProject(i),
       text: [p.type, p.description, p.problem, p.approach, ...p.highlights, ...p.tags].join(" ") })),
     { id: "resume", label: "Open résumé / CV (PDF)", hint: "Download", run: openResume },
     { id: "theme", label: "Toggle dark / light mode", hint: "Theme", run: toggleTheme },
@@ -266,7 +290,7 @@ function Portfolio() {
     { id: "email", label: "Copy email address", hint: "Contact", run: () => copy(site.email, "Email address copied") },
     { id: "github", label: "Open GitHub", hint: "Link", run: () => window.open(site.github, "_blank", "noopener") },
     { id: "linkedin", label: "Open LinkedIn", hint: "Link", run: () => window.open(site.linkedin, "_blank", "noopener") },
-  ], [openProject, openNote, openArchive, toggleTheme, copy]);
+  ], [openProject, openNote, openArchive, toggleRecruiter, toggleTheme, copy]);
 
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll();
@@ -285,9 +309,8 @@ function Portfolio() {
       <a className="skip-link" href="#main">Skip to content</a>
       {!introDone && <Intro onReveal={() => setReady(true)} />}
       <Cursor />
-      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+      <div className="grid-bg" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
-      {!isLowPower && <ParticleCanvas />}
       <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />
       <motion.header className="site-header" initial={reduced ? false : { opacity: 0, y: -18 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
         <a href="#home" className="wordmark" onClick={closeMenu} aria-label={site.name + " — home"}>GM<span>®</span></a>
@@ -298,12 +321,18 @@ function Portfolio() {
             <button key={l.id} type="button" className={lang === l.id ? "is-active" : ""} aria-pressed={lang === l.id} title={l.name} onClick={() => setLang(l.id)}>{l.label}</button>
           ))}
         </div>
+        <button className={"rec-toggle" + (recruiter ? " is-on" : "")} role="switch" aria-checked={recruiter} onClick={toggleRecruiter}
+          title="Recruiter Mode: a concise professional profile">
+          <span className="rec-switch" aria-hidden="true"><i /></span><span className="rec-toggle-label">Recruiter<span className="rec-toggle-full"> mode</span></span>
+        </button>
         <button className="cmdk-btn" onClick={openPalette} aria-label="Open command palette" aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}><kbd>{isMac ? "⌘K" : "Ctrl K"}</kbd></button>
-        <nav id="site-nav" aria-label="Main" className={menuOpen ? "nav-links nav-open" : "nav-links"}>
-          {NAV.map((n) => (
+        <nav id="site-nav" aria-label="Main" className={(menuOpen ? "nav-links nav-open" : "nav-links") + (recruiter ? " is-recruiter" : "")}>
+          {!recruiter && NAV.map((n) => (
             <a key={n.id} href={"#" + n.id} onClick={closeMenu}><Scramble key={lang} text={navLabel(n.id)} />{n.count && <> <span>{n.count}</span></>}</a>
           ))}
-          <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.talk} <ArrowUpRight size={15}/></a>
+          {recruiter
+            ? <a className="nav-contact" href={"mailto:" + site.email} onClick={closeMenu}>{t.nav.talk} <ArrowUpRight size={15}/></a>
+            : <a className="nav-contact" href="#contact" onClick={closeMenu}>{t.nav.talk} <ArrowUpRight size={15}/></a>}
         </nav>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="site-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"}>
           {menuOpen ? <X size={21}/> : <Menu size={21}/>}
@@ -311,6 +340,15 @@ function Portfolio() {
       </motion.header>
 
       <main id="main" tabIndex={-1}>
+        <AnimatePresence mode="wait" initial={false}>
+        {recruiter ? (
+          <motion.div key="recruiter" className="view" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: reduced ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            <RecruiterView onOpenCase={openCaseBySlug} onExit={toggleRecruiter} />
+          </motion.div>
+        ) : (
+        <motion.div key="portfolio" className="view" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
+          transition={{ duration: reduced ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
         <section className="hero section-wrap" id="home" ref={heroRef} aria-label="Introduction">
           <Hills />
           <div className="hero-meta">
@@ -379,6 +417,14 @@ function Portfolio() {
           </div>
         </section>
 
+        <section className="eco-section section-wrap" id="ecosystem" aria-labelledby="eco-title">
+          <Reveal className="section-heading split-heading">
+            <div><p className="eyebrow">ENGINEERING ECOSYSTEM</p><h2 id="eco-title">Everything I&rsquo;ve <i>shipped into.</i></h2></div>
+            <p className="section-aside">Products I&rsquo;ve built or contributed to, split by how: as an employee, as a co-founder, or on my own. Open any one for its engineering case study.</p>
+          </Reveal>
+          <Ecosystem onOpen={openCaseBySlug} />
+        </section>
+
         <Services />
 
         <section className="about-section section-wrap" id="about" aria-labelledby="about-title">
@@ -404,7 +450,7 @@ function Portfolio() {
           </Reveal>
         </section>
 
-        <Experience />
+        <Timeline onOpen={openCaseBySlug} />
         <Process />
         <Stack />
 
@@ -444,6 +490,9 @@ function Portfolio() {
             </div>
           </Reveal>
         </section>
+        </motion.div>
+        )}
+        </AnimatePresence>
       </main>
 
       <footer className="site-footer section-wrap">
@@ -458,8 +507,8 @@ function Portfolio() {
       <Suspense fallback={null}>
         <AnimatePresence>
           {selected !== null && (
-            <CaseStudy key="case" project={projects[selected]} total={projects.length} next={projects[(selected + 1) % projects.length]}
-              visual={projects[selected].media ? <ShotVideo media={projects[selected].media!} name={projects[selected].name} /> : <ProjectVisual kind={projects[selected].visual} />} onClose={closeProject} onNext={nextProject} />
+            <CaseStudy key="case" project={caseStudies[selected]} total={caseStudies.length} next={caseStudies[(selected + 1) % caseStudies.length]}
+              visual={caseStudies[selected].media ? <ShotVideo media={caseStudies[selected].media!} name={caseStudies[selected].name} /> : <ProjectVisual kind={caseStudies[selected].visual} project={caseStudies[selected]} />} onClose={closeProject} onNext={nextProject} />
           )}
         </AnimatePresence>
         <AnimatePresence>

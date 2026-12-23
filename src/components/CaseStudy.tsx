@@ -17,12 +17,15 @@ const FULL = "inset(0px 0px 0px 0px round 0px)";
  */
 function clipFromCard(slug: string) {
   const vw = window.innerWidth, vh = window.innerHeight;
-  const card = document.querySelector<HTMLElement>(`[data-slug="${slug}"]`);
-  const r = card?.getBoundingClientRect();
-  const visible = r && r.bottom > vh * 0.15 && r.top < vh * 0.85 && r.right > vw * 0.1 && r.left < vw * 0.9;
+  // The same project can have several cards (Work gallery, ecosystem): use the one on screen.
+  const onScreen = (b: DOMRect) => b.bottom > vh * 0.15 && b.top < vh * 0.85 && b.right > vw * 0.1 && b.left < vw * 0.9;
+  const r = [...document.querySelectorAll<HTMLElement>(`[data-slug="${slug}"]`)].map((el) => el.getBoundingClientRect()).find(onScreen);
+  const visible = !!r;
   if (!r || !visible) return { clip: `inset(${vh}px 0px 0px 0px round 0px)`, fromCard: false };
   return { clip: `inset(${r.top}px ${vw - r.right}px ${vh - r.bottom}px ${r.left}px round 4px)`, fromCard: true };
 }
+
+const KIND_LABEL = { professional: "PROFESSIONAL", cofounded: "CO-FOUNDED", independent: "INDEPENDENT" } as const;
 
 export default function CaseStudy({ project, total, next, visual, onClose, onNext }: {
   project: Project; total: number; next: Project; visual: ReactNode; onClose: () => void; onNext: () => void;
@@ -83,7 +86,10 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
           <button ref={back} className="case-back" onClick={onClose}><ArrowLeft size={16} /> BACK TO WORK</button>
           <span>{project.number} / {String(total).padStart(2, "0")} — {project.year}</span>
         </div>
-        <motion.p className="eyebrow" {...fade(0)}>{project.type.toUpperCase()}</motion.p>
+        <motion.p className="eyebrow case-eyebrow" {...fade(0)}>
+          {project.kind && <span className={"kind-badge k-" + project.kind}>{KIND_LABEL[project.kind]}</span>}
+          {project.type.toUpperCase()}{project.employer ? ` · ${project.employer.toUpperCase()}` : ""}
+        </motion.p>
         <motion.h1 id="case-title" className="case-title" {...fade(0.05)}>{project.name}</motion.h1>
         <motion.p className="case-lead" {...fade(0.1)}>{project.description}</motion.p>
         <motion.div className="case-meta" {...fade(0.15)}>
@@ -96,6 +102,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
           <div><small>01 — THE PROBLEM</small><p>{project.problem}</p></div>
           <div><small>02 — THE APPROACH</small><p>{project.approach}</p></div>
         </motion.div>
+        {project.note && <motion.p className="case-note" {...fade(0.33)}>{project.note}</motion.p>}
         <motion.ul className="case-highlights" {...fade(0.35)}>
           {project.highlights.map((h, i) => <li key={h}><span>0{i + 1}</span>{h}</li>)}
         </motion.ul>
@@ -115,7 +122,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         )}
         <div className="case-foot">
           <div className="case-actions">
-            <a className="case-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={15} /></a>
+            {project.link && <a className="case-link" href={project.link} target="_blank" rel="noreferrer">{project.linkLabel} <ArrowUpRight size={15} /></a>}
             <button className="case-link case-share" onClick={() => copy(`${site.url}/work/${project.slug}`, "Link to case study copied")}>
               COPY LINK <Link2 size={15} />
             </button>
