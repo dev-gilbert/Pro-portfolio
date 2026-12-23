@@ -145,7 +145,10 @@ def parse_notes():
 
 def parse_projects():
     src = (ROOT / "src" / "data.ts").read_text(encoding="utf-8")
-    block = src[src.index("export const projects"): src.index("export const services")]
+    career = (ROOT / "src" / "career.ts").read_text(encoding="utf-8")
+    # Featured projects (data.ts) plus the extra case studies (career.ts).
+    block = src[src.index("export const projects"): src.index("export const services")] + \
+        career[career.index("export const moreProjects"): career.index("export const caseStudies")]
     out = []
     for chunk in block.split("slug: ")[1:]:
         get = lambda k: (re.search(rf'\b{k}: "([^"]+)"', chunk) or [None, None])[1]

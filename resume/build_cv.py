@@ -16,7 +16,7 @@ FOOTER = '<div style="width:100%;text-align:center;font-family:Arial,\'Liberatio
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await p.chromium.launch(executable_path="/usr/bin/google-chrome") if pathlib.Path("/usr/bin/google-chrome").exists() else await p.chromium.launch()
         page = await browser.new_page()
         for y in YEARS:
             await page.set_content(TEMPLATE.replace("{{YEARS}}", str(y)), wait_until="load")
