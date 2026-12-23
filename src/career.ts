@@ -256,3 +256,186 @@ export const recruiter = {
   education,
   certifications,
 };
+
+/* ───────────────────────── Credentials ───────────────────────── */
+
+/**
+ * `verifyUrl`: the issuer's public verification page (Credly badge, certificate check page…).
+ * A "Verify" link appears next to a credential only when this is filled in.
+ */
+export const credentials: { name: string; issuer: string; year: string; verifyUrl?: string }[] = [
+  { name: "DevOps Advanced Certification", issuer: "DTP", year: "2023", verifyUrl: "" },
+  { name: "Cisco CyberOps Associate", issuer: "Cisco", year: "2023", verifyUrl: "" },
+  { name: "UI/UX Design", issuer: "Solvit Africa", year: "2026", verifyUrl: "" },
+];
+
+/* ───────────────────────── Job match ───────────────────────── */
+
+/**
+ * Skills the job-match checker recognises in a job description.
+ * `have: true` only where the portfolio shows real use (`evidence` = case-study slugs or "job").
+ * `have: false` entries are common requirements that aren't on this profile; they show as gaps, honestly.
+ */
+export type Skill = { label: string; aliases: string[]; have: boolean; evidence?: string[]; note?: string };
+export const skills: Skill[] = [
+  // Languages
+  { label: "Python", aliases: ["python"], have: true, evidence: ["ishyiga", "compliance-os", "cloudguard"] },
+  { label: "TypeScript", aliases: ["typescript", "ts"], have: true, evidence: ["ishyiga", "compliance-os"] },
+  { label: "JavaScript", aliases: ["javascript", "js", "es6"], have: true, evidence: ["ishyiga"] },
+  { label: "Java", aliases: ["java"], have: true, evidence: ["medhub"], note: "Planned stack for MedHub" },
+  { label: "Go", aliases: ["golang", "go lang", "go"], have: true, evidence: ["cloudguard"], note: "CloudGuard server agents" },
+  { label: "C++", aliases: ["c++", "cpp"], have: true },
+  { label: "Rust", aliases: ["rust"], have: true },
+  { label: "SQL", aliases: ["sql"], have: true, evidence: ["ishyiga"] },
+  { label: "PHP", aliases: ["php", "laravel"], have: false },
+  { label: "C#/.NET", aliases: ["c#", ".net", "dotnet", "asp.net"], have: false },
+  { label: "Kotlin / Swift", aliases: ["kotlin", "swift"], have: false },
+  { label: "Ruby", aliases: ["ruby", "rails"], have: false },
+  // Backend
+  { label: "FastAPI", aliases: ["fastapi"], have: true, evidence: ["ishyiga", "compliance-os", "cloudguard"] },
+  { label: "Node.js", aliases: ["node.js", "nodejs", "node", "express"], have: true, evidence: ["ishyiga"] },
+  { label: "REST APIs", aliases: ["rest", "restful", "rest api", "apis", "api"], have: true, evidence: ["ishyiga", "urubutopay", "rra-integration"] },
+  { label: "API integration", aliases: ["integration", "integrations", "third-party api", "webhooks", "webhook"], have: true, evidence: ["urubutopay", "rra-integration", "swiftmarket"] },
+  { label: "Celery / background jobs", aliases: ["celery", "background jobs", "task queue", "workers"], have: true, evidence: ["cloudguard"] },
+  { label: "SQLAlchemy", aliases: ["sqlalchemy", "alembic", "orm"], have: true, evidence: ["compliance-os"] },
+  { label: "Spring Boot", aliases: ["spring boot", "spring"], have: true, evidence: ["medhub"], note: "Planned stack for MedHub" },
+  { label: "Django / Flask", aliases: ["django", "flask"], have: false },
+  { label: "GraphQL", aliases: ["graphql"], have: false },
+  { label: "Microservices", aliases: ["microservices", "microservice"], have: false },
+  { label: "Kafka / RabbitMQ", aliases: ["kafka", "rabbitmq", "message queue"], have: false },
+  // Frontend
+  { label: "React", aliases: ["react", "react.js", "reactjs"], have: true, evidence: ["ishyiga", "compliance-os"] },
+  { label: "Next.js", aliases: ["next.js", "nextjs"], have: true, evidence: ["cloudguard"] },
+  { label: "HTML & CSS", aliases: ["html", "css", "tailwind"], have: true },
+  { label: "UI/UX design", aliases: ["ui/ux", "ux", "ui design", "figma"], have: true, note: "Solvit Africa certification" },
+  { label: "Vue / Angular", aliases: ["vue", "vue.js", "angular"], have: false },
+  { label: "Mobile (React Native / Flutter)", aliases: ["react native", "flutter", "ios", "android"], have: false },
+  // Data
+  { label: "PostgreSQL", aliases: ["postgresql", "postgres"], have: true, evidence: ["ishyiga", "compliance-os", "cloudguard"] },
+  { label: "MySQL", aliases: ["mysql", "mariadb"], have: true, evidence: ["ishyiga"] },
+  { label: "Redis", aliases: ["redis", "caching", "cache"], have: true, evidence: ["ishyiga", "cloudguard"] },
+  { label: "PostGIS", aliases: ["postgis", "gis"], have: true },
+  { label: "MongoDB / NoSQL", aliases: ["mongodb", "mongo", "nosql", "dynamodb"], have: false },
+  { label: "Data engineering", aliases: ["spark", "airflow", "data pipeline", "etl"], have: false },
+  // Cloud & DevOps
+  { label: "AWS", aliases: ["aws", "amazon web services", "ec2", "s3"], have: true, evidence: ["ishyiga"] },
+  { label: "DigitalOcean / OVH", aliases: ["digitalocean", "ovh", "vps"], have: true, evidence: ["ishyiga"] },
+  { label: "Linux", aliases: ["linux", "ubuntu", "bash", "shell"], have: true, evidence: ["ishyiga"] },
+  { label: "Docker", aliases: ["docker", "containers", "containerization"], have: true, evidence: ["compliance-os"] },
+  { label: "CI/CD", aliases: ["ci/cd", "cicd", "github actions", "gitlab ci", "continuous integration", "pipelines"], have: true, evidence: ["ishyiga"] },
+  { label: "Git", aliases: ["git", "github", "gitlab"], have: true },
+  { label: "Monitoring & on-call", aliases: ["monitoring", "observability", "alerting", "on-call", "uptime", "sre", "reliability", "production support"], have: true, evidence: ["ishyiga", "cloudguard"] },
+  { label: "Kubernetes", aliases: ["kubernetes", "k8s", "helm"], have: false },
+  { label: "Terraform / IaC", aliases: ["terraform", "infrastructure as code", "iac", "pulumi", "ansible"], have: false },
+  { label: "Azure", aliases: ["azure"], have: false },
+  { label: "Google Cloud", aliases: ["gcp", "google cloud"], have: false },
+  // Security
+  { label: "Auth, RBAC & MFA", aliases: ["authentication", "authorization", "rbac", "mfa", "oauth", "openid", "sso"], have: true, evidence: ["cloudguard", "compliance-os"] },
+  { label: "Security operations", aliases: ["security", "soc", "cybersecurity", "incident response"], have: true, evidence: ["cloudguard"], note: "Cisco CyberOps Associate" },
+  { label: "Multi-tenant SaaS", aliases: ["multi-tenant", "multitenant", "saas"], have: true, evidence: ["cloudguard", "compliance-os"] },
+  // Domains
+  { label: "Payments & fintech", aliases: ["payments", "payment", "fintech", "mobile money", "momo", "checkout", "billing"], have: true, evidence: ["urubutopay", "swiftmarket"] },
+  { label: "E-commerce", aliases: ["e-commerce", "ecommerce", "commerce", "marketplace", "retail"], have: true, evidence: ["swiftmarket"] },
+  { label: "ERP / POS", aliases: ["erp", "pos", "point of sale", "inventory"], have: true, evidence: ["ishyiga"] },
+  { label: "Tax & compliance", aliases: ["tax", "compliance", "regulatory", "regtech", "audit"], have: true, evidence: ["rra-integration", "compliance-os"] },
+  { label: "Healthcare / FHIR", aliases: ["healthcare", "health", "fhir", "hl7", "ehr", "emr"], have: true, evidence: ["medhub"], note: "MedHub architecture (in design)" },
+  { label: "AI / LLM products", aliases: ["ai", "llm", "machine learning", "ml", "openai"], have: true, evidence: ["swiftmarket", "compliance-os"], note: "AI assistant features; not an ML researcher" },
+  // Ways of working
+  { label: "Mentoring & code review", aliases: ["mentoring", "mentor", "code review", "leadership"], have: true, evidence: ["ishyiga"] },
+  { label: "Customer-facing work", aliases: ["customer", "stakeholder", "client-facing"], have: true, evidence: ["rra-integration"] },
+  { label: "System design", aliases: ["system design", "architecture", "distributed systems", "scalable"], have: true, evidence: ["compliance-os", "medhub", "cloudguard"] },
+];
+
+/* ───────────────────────── Architecture diagrams ───────────────────────── */
+
+/**
+ * Simplified diagrams for case studies. Columns run left to right; `row` places a box in its column.
+ * Employer work stays at a public level: no internal service names, hosts or data.
+ */
+export type ArchNode = { id: string; label: string; sub?: string; col: number; row: number; tone?: "user" | "core" | "data" | "ext" };
+export type Arch = { caption: string; nodes: ArchNode[]; edges: [string, string, string?][] };
+
+export const architecture: Record<string, Arch> = {
+  ishyiga: {
+    caption: "Public-level view of the platform I help build and run. Internal details stay private.",
+    nodes: [
+      { id: "pos", label: "POS terminals", sub: "cashiers, shops", col: 0, row: 0, tone: "user" },
+      { id: "office", label: "Back office", sub: "stock, reports", col: 0, row: 1, tone: "user" },
+      { id: "app", label: "Ishyiga services", sub: "APIs · sales · stock", col: 1, row: 0.5, tone: "core" },
+      { id: "db", label: "Databases", sub: "PostgreSQL · Redis", col: 2, row: 0, tone: "data" },
+      { id: "infra", label: "Cloud", sub: "DigitalOcean · AWS · OVH", col: 2, row: 1, tone: "ext" },
+      { id: "ci", label: "CI/CD & monitoring", sub: "deploys, alerts, 99.9%", col: 3, row: 0.5, tone: "ext" },
+    ],
+    edges: [["pos", "app", "sales"], ["office", "app"], ["app", "db"], ["app", "infra", "runs on"], ["ci", "infra", "deploys"], ["ci", "db"]],
+  },
+  urubutopay: {
+    caption: "How a digital payment fits the existing sale flow, simplified. Cash keeps working as before.",
+    nodes: [
+      { id: "cashier", label: "Cashier", sub: "rings up a sale", col: 0, row: 0.5, tone: "user" },
+      { id: "sale", label: "Ishyiga sale flow", sub: "ERP / POS", col: 1, row: 0.5, tone: "core" },
+      { id: "cash", label: "Cash", sub: "recorded as before", col: 2, row: 0, tone: "core" },
+      { id: "pay", label: "UrubutoPay", sub: "live digital payment", col: 2, row: 1, tone: "ext" },
+      { id: "done", label: "Sale completed", sub: "stock & reports update", col: 3, row: 0.5, tone: "data" },
+    ],
+    edges: [["cashier", "sale"], ["sale", "cash", "cash"], ["sale", "pay", "digital"], ["pay", "done", "status"], ["cash", "done"]],
+  },
+  "rra-integration": {
+    caption: "Where the tax reporting integration sits, simplified.",
+    nodes: [
+      { id: "sales", label: "Sales in Ishyiga", sub: "POS / ERP", col: 0, row: 0.5, tone: "user" },
+      { id: "report", label: "Tax reporting workflow", sub: "built & improved", col: 1, row: 0.5, tone: "core" },
+      { id: "rra", label: "RRA services", sub: "Rwanda Revenue Authority APIs", col: 2, row: 0, tone: "ext" },
+      { id: "support", label: "Customer support loop", sub: "reproduce, fix, explain", col: 2, row: 1, tone: "user" },
+    ],
+    edges: [["sales", "report"], ["report", "rra", "reports"], ["support", "report", "fixes"]],
+  },
+  swiftmarket: {
+    caption: "SwiftMarket's main flows, from shopper to doorstep.",
+    nodes: [
+      { id: "store", label: "Storefront", sub: "mobile-first, 3G", col: 0, row: 0, tone: "user" },
+      { id: "wa", label: "WhatsApp", sub: "browse & order in chat", col: 0, row: 1, tone: "user" },
+      { id: "core", label: "SwiftMarket platform", sub: "orders · inventory · customers", col: 1, row: 0.5, tone: "core" },
+      { id: "pay", label: "Payments", sub: "MTN MoMo · Airtel · cards · PayPal", col: 2, row: 0, tone: "ext" },
+      { id: "ai", label: "AI assistant", sub: "answers from store data", col: 2, row: 1, tone: "core" },
+      { id: "dash", label: "Merchant dashboard", sub: "stock, orders, reports", col: 3, row: 0, tone: "user" },
+      { id: "deliv", label: "Delivery", sub: "riders · proof of delivery", col: 3, row: 1, tone: "user" },
+    ],
+    edges: [["store", "core"], ["wa", "core"], ["core", "pay", "reconcile"], ["core", "ai"], ["core", "dash"], ["core", "deliv", "assign"]],
+  },
+  cloudguard: {
+    caption: "CloudGuard's architecture: web app, API, workers and server agents.",
+    nodes: [
+      { id: "web", label: "Web app", sub: "Next.js", col: 0, row: 0, tone: "user" },
+      { id: "agent", label: "Server agents", sub: "Go · posture checks", col: 0, row: 1, tone: "ext" },
+      { id: "api", label: "API", sub: "FastAPI · RBAC · MFA", col: 1, row: 0.5, tone: "core" },
+      { id: "db", label: "PostgreSQL", sub: "tenants · audit log", col: 2, row: 0, tone: "data" },
+      { id: "work", label: "Workers", sub: "Celery · Redis", col: 2, row: 1, tone: "core" },
+      { id: "alert", label: "Alerts", sub: "risks & changes", col: 3, row: 1, tone: "user" },
+    ],
+    edges: [["web", "api"], ["agent", "api", "reports"], ["api", "db"], ["api", "work", "jobs"], ["work", "alert"]],
+  },
+  "compliance-os": {
+    caption: "Compliance OS layers. Deterministic rules decide; AI only classifies and explains.",
+    nodes: [
+      { id: "web", label: "Web app", sub: "React · TypeScript", col: 0, row: 0.5, tone: "user" },
+      { id: "api", label: "API", sub: "FastAPI · async SQLAlchemy", col: 1, row: 0.5, tone: "core" },
+      { id: "graph", label: "Company & compliance graph", sub: "identity, obligations", col: 2, row: 0, tone: "core" },
+      { id: "rules", label: "Rules & evidence engine", sub: "versioned regulations", col: 2, row: 1, tone: "core" },
+      { id: "flow", label: "Workflow engine", sub: "who acts, what blocks", col: 3, row: 0, tone: "core" },
+      { id: "db", label: "PostgreSQL", sub: "provenance on every conclusion", col: 3, row: 1, tone: "data" },
+    ],
+    edges: [["web", "api"], ["api", "graph"], ["api", "rules"], ["graph", "flow"], ["rules", "db"], ["graph", "db"]],
+  },
+  medhub: {
+    caption: "Planned architecture (in design): a modular monolith with strict tenant isolation.",
+    nodes: [
+      { id: "web", label: "Web app", sub: "React · TypeScript", col: 0, row: 0.5, tone: "user" },
+      { id: "auth", label: "Identity", sub: "OpenID Connect · MFA", col: 1, row: 0, tone: "ext" },
+      { id: "core", label: "Modular monolith", sub: "Java · Spring Boot", col: 1, row: 1, tone: "core" },
+      { id: "mods", label: "Modules", sub: "patients · scheduling · clinical · pharmacy · billing", col: 2, row: 1, tone: "core" },
+      { id: "db", label: "PostgreSQL", sub: "per-tenant isolation", col: 3, row: 1, tone: "data" },
+      { id: "fhir", label: "FHIR interop", sub: "other health systems", col: 3, row: 0, tone: "ext" },
+    ],
+    edges: [["web", "auth"], ["web", "core"], ["core", "mods"], ["mods", "db"], ["mods", "fhir"]],
+  },
+};

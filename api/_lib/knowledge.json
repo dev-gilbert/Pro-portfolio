@@ -1,0 +1,140 @@
+[
+ {
+  "id": "profile",
+  "title": "Profile",
+  "href": "/recruiter",
+  "text": "Gilbert Muhire (also written Muhire Gilbert) is a Software Engineer · Backend, payments & infrastructure based in Kigali, Rwanda. Software engineer in Kigali, Rwanda with 4+ years of experience building, integrating, deploying and supporting production systems across payments, e-commerce, ERP and POS. Backend-focused (Python, FastAPI, Node.js, PostgreSQL) with full-stack (React, Next.js) and cloud/DevOps (Docker, Linux, AWS, CI/CD) experience. Co-founder of ZebraCode and SwiftMarket. Status: Open to new roles."
+ },
+ {
+  "id": "contact",
+  "title": "Contact & availability",
+  "href": "/recruiter",
+  "text": "Email muhiregilbert27@gmail.com. Phone +250 780 125 242. LinkedIn https://linkedin.com/in/gilbert-muhire. GitHub https://github.com/dev-gilbert. Book a 15-minute call: https://cal.com/muhire-gilbert-qh8fch/15min. Open to relocation worldwide · remote or on-site. Time zone: Kigali, CAT (UTC+2). Working hours 08:00–20:00 Kigali time, Mon, Tue, Wed, Thu, Fri, Saturday until 13:00."
+ },
+ {
+  "id": "competencies",
+  "title": "Core competencies",
+  "href": "/recruiter",
+  "text": "Backend services & REST APIs; Payment & tax-reporting integrations; ERP / POS & e-commerce systems; PostgreSQL, MySQL & Redis; Cloud & DevOps: Docker, Linux, AWS, CI/CD; Full-stack: React, Next.js, TypeScript; Production support & reliability; Security: RBAC, MFA, audit trails; Code review & mentoring."
+ },
+ {
+  "id": "achievements",
+  "title": "Selected achievements",
+  "href": "/recruiter",
+  "text": "Kept Ishyiga POS/ERP platforms at 99.9% uptime through peak periods for 600+ daily active users. Integrated UrubutoPay into Ishyiga ERP/POS for live digital payments alongside cash. Improved tax reporting through Rwanda Revenue Authority integrations and resolved customer-facing reporting issues. Run production infrastructure across DigitalOcean, AWS and OVH with CI/CD and monitoring. Co-founded ZebraCode (13 services, an Academy) and SwiftMarket (commerce for African merchants). Built 10+ products, from multi-tenant SaaS to payment and compliance platforms."
+ },
+ {
+  "id": "stack",
+  "title": "Tech stack",
+  "href": "/#stack",
+  "text": "Languages: Python, TypeScript, JavaScript, Java, C++, Rust. Backend: FastAPI, Node.js, REST APIs, API integration, Authentication, Celery. Frontend: React, Next.js, HTML, CSS. Data: PostgreSQL, MySQL, Redis, PostGIS, SQLAlchemy. Cloud & DevOps: AWS, DigitalOcean, OVH, Linux, Docker, CI/CD, Git, Monitoring. Business systems: ERP, POS, E-commerce, Payment systems, Tax reporting integration."
+ },
+ {
+  "id": "services",
+  "title": "Services",
+  "href": "/#services",
+  "text": "Backend & APIs: Services, REST APIs and data models that are fast, secure and easy for other teams to build on. Full-stack products: End-to-end features, from the database to the interface people actually click on. Payments & commerce: Checkout, payment integrations, POS and ERP workflows that keep money and stock in sync. Cloud & DevOps: Infrastructure, deployment pipelines and monitoring so the product keeps working after launch."
+ },
+ {
+  "id": "credentials",
+  "title": "Certifications & education",
+  "href": "/recruiter",
+  "text": "DevOps Advanced Certification, DTP (2023). Cisco CyberOps Associate, Cisco (2023). UI/UX Design, Solvit Africa (2026). BSc in Software Engineering, Adventist University of Central Africa (AUCA) (Nov 2026). Advanced Diploma in Information Technology, IPRC Kigali (May 2023)."
+ },
+ {
+  "id": "job-1",
+  "title": "Software Engineer, Algorithm Inc. Ltd / Ishyiga Software",
+  "href": "/#experience",
+  "text": "Software Engineer at Algorithm Inc. Ltd / Ishyiga Software, Kigali, Rwanda, JUN 2023 — present. Build, integrate and deploy production systems for ERP, POS, payments and e-commerce. Contributed to Ishyiga POS/ERP platforms serving 600+ daily active users at 99.9% uptime through peak transaction periods; integrated UrubutoPay for live digital payments and worked on Rwanda Revenue Authority (RRA) integrations for tax reporting. Run infrastructure across DigitalOcean, AWS and OVH, own CI/CD and production support, review code and mentor interns."
+ },
+ {
+  "id": "job-2",
+  "title": "Digital Strategy / IT & Customer Support, TimTom Aviation",
+  "href": "/#experience",
+  "text": "Digital Strategy / IT & Customer Support at TimTom Aviation, Kigali, Rwanda, 2026. Supported airline ticketing and customer service operations, from ticket processing to customer communication and sales outreach, and used digital tools to improve workflows and service delivery."
+ },
+ {
+  "id": "job-3",
+  "title": "IT Support / IT Operations, Innovative Isiine",
+  "href": "/#experience",
+  "text": "IT Support / IT Operations at Innovative Isiine, Kigali, Rwanda, 2021 — 2022. Supported Microsoft 365, Windows, user accounts, devices, networking and cloud services; wrote documentation, trained users and scripted repetitive IT processes."
+ },
+ {
+  "id": "work-zebracode",
+  "title": "ZebraCode",
+  "href": "/work/zebracode",
+  "text": "ZebraCode (Digital products & technology studio; a company Gilbert co-founded). Role: Co-founder & software developer. Live. A Kigali technology studio that designs and builds websites, apps and software, and helps people grow digital skills, adopt AI and reach opportunities abroad. Problem: Businesses in Rwanda and beyond need websites, apps and software they can rely on, and people need practical ways to build digital skills, adopt AI and reach opportunities abroad. Usually that means juggling several different providers. Approach: ZebraCode brings it together as one Kigali-based team: thirteen services from web, mobile and custom software to UI/UX, digital marketing, AI training and study-abroad support, plus an Academy with six practical courses and its own flagship product, SwiftMarket. Highlights: 13 services delivered by one team; ZEBRACODE Academy with 6 courses in development, design, marketing and AI; Six-step process from discovery to launch and long-term support. Technology: Web & mobile, Software, UI/UX, AI training. Link: https://zebracode.app"
+ },
+ {
+  "id": "work-swiftmarket",
+  "title": "SwiftMarket",
+  "href": "/work/swiftmarket",
+  "text": "SwiftMarket (Commerce platform for Africa; a company Gilbert co-founded). Role: Co-founder & software developer. In development · Rwanda pilot. The operating system for commerce in Africa: sell online and through WhatsApp, get paid with Mobile Money, and manage inventory, delivery and customers in one place. Problem: Most African merchants already sell online, but across WhatsApp chats, screenshots, manual stock checks, Mobile Money confirmations and phone calls to riders. Orders get lost and there are no central records. Approach: One commerce platform built for how Africa already does business: a mobile-first storefront, ordering through WhatsApp, Mobile Money as a first-class payment rail, real-time inventory, delivery tracking and an AI assistant that works from the store’s own data. Highlights: MTN Mobile Money, Airtel Money, cards and PayPal with automatic reconciliation; WhatsApp commerce: browse, order and get updates without leaving the chat; Delivery zones, rider assignment and proof of delivery (photo, OTP or signature); Built for low-end Android and 3G: < 2.5s storefront load target. Technology: Commerce, Mobile Money, WhatsApp, AI. Link: https://www.swiftmarket.app"
+ },
+ {
+  "id": "work-cloudguard",
+  "title": "CloudGuard",
+  "href": "/work/cloudguard",
+  "text": "CloudGuard (Cloud infrastructure & security; an independent product of Gilbert's). Role: Full-stack & infrastructure engineer. 2026. A multi-tenant platform for organisations to monitor server posture, manage cloud infrastructure and stay on top of security risks. Problem: Organisations run real cloud and server infrastructure but lack the visibility and security controls that large companies get from dedicated platform teams. Approach: Designed CloudGuard Africa as a multi-tenant platform for monitoring and managing infrastructure, working across the frontend, backend, authentication, RBAC, monitoring, audit logging, alerts and a server-agent architecture. Highlights: Multi-tenant with tenant isolation and role-based access control; Cookie-based authentication with MFA and full audit trails; Server agents for infrastructure posture monitoring and alerts. Technology: Next.js, FastAPI, PostgreSQL, Redis, Celery, Go. Link: https://github.com/dev-gilbert"
+ },
+ {
+  "id": "work-ishyiga",
+  "title": "Ishyiga POS/ERP",
+  "href": "/work/ishyiga",
+  "text": "Ishyiga POS/ERP (Enterprise ERP / POS; professional work at Algorithm Inc. Ltd / Ishyiga Software). Role: Software Engineer. In production. Point-of-sale and ERP platforms that businesses in Rwanda run their daily sales, stock and reporting on. Problem: Businesses rely on Ishyiga every trading day, so the platform has to stay up through peak transaction periods while sales, stock, payments and reporting stay correct. Approach: I build backend services, APIs, database workflows and integrations; deploy and run the infrastructure across DigitalOcean, AWS and OVH; own CI/CD and production support; work directly with customers to reproduce and fix issues; and review code and mentor interns. Highlights: Platforms serving 600+ daily active users; 99.9% uptime maintained through peak transaction periods; Infrastructure across DigitalOcean, AWS and OVH with CI/CD and monitoring; Code review and mentoring for interns and junior contributors. Technology: Python, FastAPI, TypeScript, Node.js, React, PostgreSQL, Redis, Linux, CI/CD."
+ },
+ {
+  "id": "work-urubutopay",
+  "title": "UrubutoPay integration",
+  "href": "/work/urubutopay",
+  "text": "UrubutoPay integration (Payment integration; professional work at Algorithm Inc. Ltd / Ishyiga Software). Role: Software Engineer. Live. Live digital payments inside Ishyiga ERP/POS, alongside cash. Problem: Businesses using Ishyiga needed to take digital payments at the point of sale without giving up the cash flow they already used every day. Approach: I integrated UrubutoPay into Ishyiga ERP/POS environments, so payments are processed live inside the same sale flow, while manual cash transactions keep working exactly as before. Highlights: Live digital payment processing for businesses on Ishyiga; Cash transactions supported side by side, with no change for cashiers who still take cash; Part of my wider payment and e-commerce work: orders, payment integration and backend services. Technology: Payments, API integration, ERP / POS, Backend."
+ },
+ {
+  "id": "work-rra-integration",
+  "title": "RRA tax reporting integration",
+  "href": "/work/rra-integration",
+  "text": "RRA tax reporting integration (Tax reporting integration; professional work at Algorithm Inc. Ltd / Ishyiga Software). Role: Software Engineer. Live. Integrations between Ishyiga and Rwanda Revenue Authority services for reliable tax reporting. Problem: Sales recorded in a POS/ERP have to reach the Rwanda Revenue Authority correctly. When reporting breaks, the business using the software is the one exposed. Approach: I worked on Ishyiga's integrations with RRA services and APIs to improve the tax reporting workflows, and investigated and resolved reporting issues that were affecting customers, often working with them directly to reproduce the problem. Highlights: Improved tax reporting workflows between Ishyiga and RRA services; Resolved reporting issues affecting customers in production; Worked directly with customers to diagnose and explain fixes. Technology: Tax reporting, API integration, Production support."
+ },
+ {
+  "id": "work-compliance-os",
+  "title": "Compliance OS",
+  "href": "/work/compliance-os",
+  "text": "Compliance OS (Regulatory technology; an independent product of Gilbert's). Role: Founder & engineer. Foundation stage · private repository. A company-centred compliance orchestration platform for Rwanda, designed to expand across East Africa: enter the company once and keep its compliance picture up to date. Problem: A growing company's obligations and evidence are spread across tax, company registration, social security, sector regulators, accountants, email, drives and spreadsheets. Each system digitises one obligation; nothing shows the whole picture. Approach: Compliance OS is the orchestration layer above those systems: a company identity, a compliance graph, a rules and evidence engine and a workflow engine. Regulations are versioned data, every conclusion keeps its source and rule version, and AI only classifies and explains: deterministic rules decide compliance state. Highlights: Answers what applies, what proves it, who must act and what blocks readiness; ‘Not verified’ kept distinct from ‘non-compliant’, with provenance on every conclusion; Strict tenant isolation and role-based permissions for companies, accountants and auditors; FastAPI and async SQLAlchemy API with Alembic migrations, React web app, shared rule and contract packages. Technology: FastAPI, SQLAlchemy, PostgreSQL, React, TypeScript, Docker."
+ },
+ {
+  "id": "work-medhub",
+  "title": "MedHub",
+  "href": "/work/medhub",
+  "text": "MedHub (Healthcare; an independent product of Gilbert's). Role: Founder & architect. Product discovery & architecture. A Rwanda-first, multi-tenant hospital information management system for hospitals, clinics, health centres and dispensaries. Problem: Healthcare facilities of every size need patient records, scheduling, clinical workflows, pharmacy, billing and reporting that protect patient data and fit how care is delivered in Rwanda. Approach: I wrote the product requirements, system architecture, data model, module specifications, security and compliance plan, API and integration plan, and a phased roadmap. The design is a modular monolith with strict tenant isolation, clinician-controlled decisions and FHIR-based interoperability. Highlights: Patient data integrity, confidentiality and availability as non-negotiable requirements; Clinical records corrected by traceable amendments, never silent overwrites; Planned stack: React + TypeScript, Java + Spring Boot, PostgreSQL, OpenID Connect with MFA; Phased roadmap from platform foundation to an outpatient MVP and beyond. Technology: System design, Java, Spring Boot, PostgreSQL, FHIR, React. Link: https://github.com/dev-gilbert/MedHub"
+ },
+ {
+  "id": "timeline",
+  "title": "Career timeline",
+  "href": "/#experience",
+  "text": "Dec 2026: MedHub architecture baseline (Independent); Nov 2026: BSc in Software Engineering (Adventist University of Central Africa (AUCA)); Oct 2026: Compliance OS foundation (Independent); 2026: Co-founded ZebraCode (ZebraCode · Kigali); 2026: zebracode.app and the Academy go live (ZebraCode); 2026: Co-founded SwiftMarket (SwiftMarket); 2026: CloudGuard Africa (Independent); 2026: UI/UX Design (Solvit Africa); 2026: Digital Strategy / IT & Customer Support (TimTom Aviation); 2025 — 2026: UrubutoPay in Ishyiga ERP/POS (Algorithm Inc.); 2025 — 2026: Rwanda Revenue Authority integration (Algorithm Inc.); Jun 2023 — now: Software Engineer (Algorithm Inc. Ltd / Ishyiga Software); May 2023: Advanced Diploma in Information Technology (IPRC Kigali); 2023: DevOps Advanced Certification (DTP); 2023: Cisco CyberOps Associate (Cisco); 2021 — 2022: IT Support / IT Operations (Innovative Isiine); 2018: Computer Science (APEKI Tumba Technical Secondary School)."
+ },
+ {
+  "id": "faq-1",
+  "title": "Are you available for new work?",
+  "href": "/#contact",
+  "text": "Are you available for new work? Yes — I’m open to select full-time roles, contracts and collaborations, especially in backend, payments, infrastructure and product engineering."
+ },
+ {
+  "id": "faq-2",
+  "title": "Do you work remotely?",
+  "href": "/#contact",
+  "text": "Do you work remotely? Yes. I’m based in Kigali, Rwanda (CAT, UTC+2) and work with teams everywhere — Kigali time overlaps well with Europe and part of the US working day."
+ },
+ {
+  "id": "faq-3",
+  "title": "What kind of projects fit best?",
+  "href": "/#contact",
+  "text": "What kind of projects fit best? Products where the backend, the data and the user experience all matter: commerce and payments, business tools, compliance and security, and infrastructure for small teams."
+ },
+ {
+  "id": "faq-4",
+  "title": "What’s the best way to reach you?",
+  "href": "/#contact",
+  "text": "What’s the best way to reach you? Use the form below or email me directly. A short note about the problem, timeline and team is plenty to start."
+ }
+]
