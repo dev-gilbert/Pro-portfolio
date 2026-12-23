@@ -25,37 +25,40 @@ export default function JobMatch({ onOpenCase }: { onOpenCase: (slug: string) =>
       {run && !result && <p className="jm-note">That's a bit short. Paste the full description, including requirements.</p>}
       {result && (
         <div className="jm-result" aria-live="polite">
-          {result.matched.length + result.gaps.length === 0 ? (
-            <p className="jm-note">No technical skills recognised in that text. Try pasting the requirements section.</p>
+          {result.score === null ? (
+            <div className="jm-offrole">
+              <strong>This doesn't read like a software engineering role.</strong>
+              <p>{result.techCount ? `Only ${result.techCount} technical skill${result.techCount === 1 ? "" : "s"} recognised` : "No technical skills recognised"}, so a match score would be misleading. Gilbert is a software engineer; the checks below show what this description asks for.</p>
+            </div>
           ) : (
-            <>
-              <div className="jm-score">
-                <div className="jm-ring" style={{ "--p": result.score } as CSSProperties}><strong>{result.score}%</strong></div>
-                <p><strong>{result.matched.length} of {result.matched.length + result.gaps.length}</strong> recognised requirements are on this profile.
-                  <small>A keyword match to speed up screening, not a verdict.</small></p>
-              </div>
-              {result.matched.length > 0 && <>
-                <h3>Matches</h3>
-                <ul className="jm-list">
-                  {result.matched.map((s) => (
-                    <li key={s.label} className="is-match">
-                      <strong>{s.label}</strong>
-                      {s.note && <em>{s.note}</em>}
-                      {s.evidence?.slice(0, 2).map((slug) => <button key={slug} onClick={() => onOpenCase(slug)}>{nameOf(slug)} ↗</button>)}
-                    </li>
-                  ))}
-                </ul>
-              </>}
-              {result.gaps.length > 0 && <>
-                <h3>Not on this profile</h3>
-                <ul className="jm-list">{result.gaps.map((s) => <li key={s.label} className="is-gap"><strong>{s.label}</strong></li>)}</ul>
-              </>}
-              <ul className="jm-facts">
-                {result.years && <li className={result.years.have >= result.years.asked ? "is-match" : "is-gap"}>Asks for {result.years.asked}+ years · Gilbert has {result.years.have}+</li>}
-                {result.relocation && <li className="is-match">On-site or relocation mentioned · open to relocation worldwide</li>}
-                {result.remote && <li className="is-match">Remote mentioned · works remotely from Kigali (UTC+2)</li>}
-              </ul>
-            </>
+            <div className="jm-score">
+              <div className="jm-ring" style={{ "--p": result.score } as CSSProperties}><strong>{result.score}%</strong></div>
+              <p><strong>{result.matched.length + result.requirements.filter((r) => r.status === "match").length} of {result.matched.length + result.gaps.length + result.requirements.filter((r) => r.status !== "ask").length}</strong> recognised requirements are met by this profile.
+                <small>A keyword match to speed up screening, not a verdict.</small></p>
+            </div>
+          )}
+          {result.matched.length > 0 && <>
+            <h3>Skills on this profile</h3>
+            <ul className="jm-list">
+              {result.matched.map((s) => (
+                <li key={s.label} className="is-match">
+                  <strong>{s.label}</strong>
+                  {s.note && <em>{s.note}</em>}
+                  {s.evidence?.slice(0, 2).map((slug) => <button key={slug} onClick={() => onOpenCase(slug)}>{nameOf(slug)} ↗</button>)}
+                </li>
+              ))}
+            </ul>
+          </>}
+          {result.gaps.length > 0 && <>
+            <h3>Skills not on this profile</h3>
+            <ul className="jm-list">{result.gaps.map((s) => <li key={s.label} className="is-gap"><strong>{s.label}</strong></li>)}</ul>
+          </>}
+          {result.requirements.length > 0 && <>
+            <h3>Other requirements</h3>
+            <ul className="jm-facts">{result.requirements.map((r) => <li key={r.label} className={"is-" + r.status}>{r.label}</li>)}</ul>
+          </>}
+          {result.matched.length + result.gaps.length + result.requirements.length === 0 && (
+            <p className="jm-note">Nothing recognised in that text. Try pasting the requirements section.</p>
           )}
         </div>
       )}
