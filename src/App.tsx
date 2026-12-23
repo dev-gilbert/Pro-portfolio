@@ -33,6 +33,9 @@ import { caseStudies } from "./career";
 import Ecosystem, { SystemVisual } from "./components/Ecosystem";
 import Timeline from "./components/Timeline";
 import RecruiterView from "./components/RecruiterView";
+import AskGilbert from "./components/AskGilbert";
+import ContactCard from "./components/ContactCard";
+import { track, trackView } from "./lib/track";
 
 // Only needed after interaction: keep them out of the initial bundle.
 const CaseStudy = lazy(() => import("./components/CaseStudy"));
@@ -143,7 +146,7 @@ const setNoteUrl = (slug: string | null, mode: "push" | "replace") =>
 
 const recruiterFromUrl = () => /^\/recruiter\/?$/.test(location.pathname) || new URLSearchParams(location.search).get("view") === "recruiter";
 
-const openResume = () => window.open(cvUrl(), "_blank", "noopener");
+const openResume = () => { track("cv"); window.open(cvUrl(), "_blank", "noopener"); };
 
 const NAV = [
   { id: "work", label: "Work", count: String(projects.length).padStart(2, "0") },
@@ -217,6 +220,34 @@ function Portfolio() {
     setRecruiter(next);
   }, []);
 
+  useEffect(() => { if (recruiter) track("recruiter"); }, [recruiter]);
+
+  // Anonymous counts for `admin stats`: one view per tab, plus CV downloads and booking clicks.
+  useEffect(() => {
+    trackView();
+    const click = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.("a");
+      const href = a?.getAttribute("href") ?? "";
+      if (/\/cv\/|CV\.pdf$/i.test(href)) track("cv");
+      else if (/cal\.com\//.test(href)) track("book");
+    };
+    document.addEventListener("click", click, true);
+    return () => document.removeEventListener("click", click, true);
+  }, []);
+
+  // "Ask about me": sources link to case studies, Recruiter Mode or a section of the page.
+  const [askOpen, setAskOpen] = useState(false);
+  const navigateTo = useCallback((href: string) => {
+    const work = href.match(/^\/work\/([\w-]+)/);
+    if (work) { openCaseBySlug(work[1]); return; }
+    if (href === "/recruiter") { if (!recruiterRef.current) toggleRecruiter(); return; }
+    const hash = href.replace(/^\//, "");
+    if (hash.startsWith("#")) {
+      if (recruiterRef.current) toggleRecruiter();
+      setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" }), recruiterRef.current ? 450 : 0);
+    }
+  }, [openCaseBySlug, toggleRecruiter]);
+
   // Old ?project= / ?note= links: show the new address without adding a history entry.
   useEffect(() => {
     if (selected !== null && !location.pathname.startsWith("/work/")) setProjectUrl(caseStudies[selected].slug, "replace");
@@ -279,6 +310,12 @@ function Portfolio() {
       text: [n.dek, n.tags.join(" "), ...n.body.map((b) => ("h" in b ? b.h : "p" in b ? b.p : "ul" in b ? b.ul.join(" ") : b.quote))].join(" ") })),
     { id: "archive", label: "Open the archive: everything I've built", hint: "Work", run: () => openArchive() },
     { id: "recruiter", label: "Recruiter Mode: concise professional profile", hint: "View", run: () => toggleRecruiter() },
+    { id: "ask", label: "Ask about Gilbert (answers from this portfolio)", hint: "Chat", run: () => setAskOpen(true) },
+    { id: "match", label: "Check a job description against this profile", hint: "Recruiter", run: () => {
+      if (!recruiterRef.current) toggleRecruiter();
+      setTimeout(() => { const el = document.getElementById("job-match"); el?.scrollIntoView({ behavior: "smooth", block: "start" }); el?.querySelector("textarea")?.focus({ preventScroll: true }); }, 500);
+    } },
+    { id: "vcard", label: "Save Gilbert's contact card (.vcf)", hint: "Contact", run: () => { track("vcard"); location.href = "/gilbert-muhire.vcf"; } },
     { id: "rss", label: "Subscribe to notes (RSS)", hint: "Notes", run: () => window.open("/rss.xml", "_blank", "noopener") },
     ...(site.booking ? [{ id: "book", label: "Book a 15-minute call", hint: "Calendar", run: () => window.open(site.booking, "_blank", "noopener") }] : []),
     ...(site.bookingLong ? [{ id: "book-long", label: "Book a 30-minute call", hint: "Calendar", run: () => window.open(site.bookingLong, "_blank", "noopener") }] : []),
@@ -478,6 +515,7 @@ function Portfolio() {
             </div>
             <WorkingHours />
             <ContactForm />
+            <ContactCard />
             <div className="contact-bottom">
               <p>{t.contact.text}</p>
               <div className="social-links">
@@ -525,6 +563,7 @@ function Portfolio() {
               setSound={(on) => sound.set(on)} toggleKonami={toggleKonami} copy={copy} goto={goto} close={() => setTermOpen(false)} />
           )}
         </AnimatePresence>
+        <AskGilbert open={askOpen} setOpen={setAskOpen} onNavigate={navigateTo} />
         {paletteLoaded && <CommandPalette commands={commands} open={paletteOpen} setOpen={setPaletteOpen} />}
       </Suspense>
     </div>

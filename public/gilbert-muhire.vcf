@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Muhire;Gilbert;;;
+FN:Gilbert Muhire
+TITLE:Software Engineer
+ORG:ZebraCode
+EMAIL;TYPE=INTERNET,WORK:muhiregilbert27@gmail.com
+TEL;TYPE=CELL:+250780125242
+URL:https://gilbertmuhire.zebracode.app
+URL;TYPE=LinkedIn:https://linkedin.com/in/gilbert-muhire
+URL;TYPE=GitHub:https://github.com/dev-gilbert
+ADR;TYPE=WORK:;;;Kigali;;;Rwanda
+NOTE:Software engineer: backend, payments & infrastructure. Open to relocation worldwide.
+END:VCARD

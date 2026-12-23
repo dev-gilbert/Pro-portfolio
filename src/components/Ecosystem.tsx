@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Building2, Cloud, Code2, HeartPulse, Receipt, ShoppingCart, Store, Wallet, type LucideIcon } from "lucide-react";
 import { caseStudies, ECO_KINDS, ecosystem, type EcoKind } from "../career";
 import type { Project } from "../data";
+import LiveStatus from "./LiveStatus";
 
 export const ICONS: Record<string, LucideIcon> = {
   store: Store, wallet: Wallet, receipt: Receipt, code: Code2, cart: ShoppingCart, cloud: Cloud, building: Building2, heart: HeartPulse,
@@ -59,7 +60,7 @@ export default function Ecosystem({ onOpen }: { onOpen: (slug: string) => void }
                 <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
                 <strong>{p.name}</strong>
                 <span className="eco-label">{e.label}</span>
-                <span className="eco-meta">{p.employer ? p.employer.split(" / ")[0] : p.status ?? p.year}</span>
+                <span className="eco-meta">{p.employer ? p.employer.split(" / ")[0] : p.status ?? p.year} <LiveStatus slug={p.slug} compact /></span>
                 <ArrowUpRight className="eco-arrow" size={16} aria-hidden="true" />
               </button>
             </motion.li>
