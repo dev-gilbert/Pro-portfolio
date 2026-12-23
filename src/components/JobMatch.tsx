@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ClipboardCheck } from "lucide-react";
 import { caseStudies } from "../career";
 import { matchJob } from "../lib/match";
@@ -30,7 +30,7 @@ export default function JobMatch({ onOpenCase }: { onOpenCase: (slug: string) =>
           ) : (
             <>
               <div className="jm-score">
-                <div className="jm-ring" style={{ ["--p" as string]: result.score }}><strong>{result.score}%</strong></div>
+                <div className="jm-ring" style={{ "--p": result.score } as CSSProperties}><strong>{result.score}%</strong></div>
                 <p><strong>{result.matched.length} of {result.matched.length + result.gaps.length}</strong> recognised requirements are on this profile.
                   <small>A keyword match to speed up screening, not a verdict.</small></p>
               </div>
