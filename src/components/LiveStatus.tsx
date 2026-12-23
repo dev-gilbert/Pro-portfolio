@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 type Result = { slug: string; url: string; up: boolean; code: number; ms: number };
 let request: Promise<Result[]> | null = null;
 /** One shared request per page load; the server caches results for 5 minutes. */
-const load = () => (request ??= fetch("/api/status").then((r) => (r.ok ? r.json() : { results: [] })).then((d) => d.results ?? []).catch(() => []));
+const load = (): Promise<Result[]> => (request ??= fetch("/api/status")
+  .then((r) => (r.ok ? r.json() : { results: [] }))
+  .then((d: { results?: Result[] }) => d.results ?? [])
+  .catch((): Result[] => []));
 
 export const LIVE_SLUGS = ["zebracode", "swiftmarket"];
 
