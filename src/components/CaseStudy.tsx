@@ -6,6 +6,10 @@ import { HOME_TITLE, site } from "../data";
 import { useCopy } from "./Toast";
 import { lookAt } from "./Eyes";
 import { ShotGallery } from "./Footage";
+import ArchDiagram from "./ArchDiagram";
+import LiveStatus from "./LiveStatus";
+import { architecture } from "../career";
+import { track } from "../lib/track";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const EXPAND = [0.76, 0, 0.24, 1] as const;
@@ -33,6 +37,8 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
   const root = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const copy = useCopy();
+
+  useEffect(() => { track(`case:${project.slug}`); }, [project.slug]);
 
   // Escape to close, keep focus inside the dialog, restore focus on close.
   useEffect(() => {
@@ -94,7 +100,7 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <motion.p className="case-lead" {...fade(0.1)}>{project.description}</motion.p>
         <motion.div className="case-meta" {...fade(0.15)}>
           <div><small>ROLE</small><b>{project.role}</b></div>
-          <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year}</b></div>
+          <div><small>{project.status ? "STATUS" : "YEAR"}</small><b>{project.status ?? project.year} <LiveStatus slug={project.slug} /></b></div>
           <div><small>STACK</small><b>{project.tags.join(" · ")}</b></div>
         </motion.div>
         <motion.div {...fade(0.2)} className={"project-art case-art " + project.className + (project.media ? " has-shot" : "")} aria-hidden="true">{visual}</motion.div>
@@ -106,6 +112,12 @@ export default function CaseStudy({ project, total, next, visual, onClose, onNex
         <motion.ul className="case-highlights" {...fade(0.35)}>
           {project.highlights.map((h, i) => <li key={h}><span>0{i + 1}</span>{h}</li>)}
         </motion.ul>
+        {architecture[project.slug] && (
+          <motion.div className="case-arch" {...fade(0.37)}>
+            <small>03 — HOW IT FITS TOGETHER</small>
+            <ArchDiagram arch={architecture[project.slug]} name={project.name} />
+          </motion.div>
+        )}
         {project.media && <motion.div {...fade(0.38)}><ShotGallery media={project.media} name={project.name} /></motion.div>}
         {project.team && (
           <motion.div className="case-team" {...fade(0.4)}>

@@ -20,7 +20,7 @@ export type TerminalActions = {
 
 type Line = { kind: "in" | "out" | "err" | "ok"; text: ReactNode };
 type AdminAction = { action: "hide" | "show" | "list" | "hide-all" | "show-all"; repo?: string }
-  | { action: "messages" } | { action: "read" | "delete"; n: number };
+  | { action: "messages" } | { action: "read" | "delete"; n: number } | { action: "stats"; days: number };
 
 /** Kept in memory for this tab only (never written to storage). */
 const adminPassword: { current: string | null } = { current: null };
@@ -42,6 +42,22 @@ async function adminMessages(password: string, body: { action: "list" | "read" |
   const data = await r.json().catch(() => ({}));
   return { status: r.status, data: data as { total?: number; unread?: number; messages?: MsgSummary[]; message?: Msg; error?: string } };
 }
+
+type Stats = { days: number; from: string; to: string; totals: Record<string, number>; daily: number[]; cases: [string, number][]; countries: [string, number][]; referrers: [string, number][]; error?: string };
+
+/** Call /api/stats with the admin password. */
+async function adminStats(password: string, days: number) {
+  const r = await fetch("/api/stats", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+    body: JSON.stringify({ days }),
+  });
+  return { status: r.status, data: (await r.json().catch(() => ({}))) as Stats };
+}
+
+const SPARK = " ▁▂▃▄▅▆▇█";
+const spark = (xs: number[]) => { const max = Math.max(1, ...xs); return xs.map((x) => SPARK[Math.round((x / max) * 8)]).join(""); };
+const flag = (cc: string) => cc.replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 
 /** Call /api/hidden with the admin password. */
 async function admin(password: string, body: AdminAction) {
@@ -192,8 +208,9 @@ export default function Terminal(a: TerminalActions) {
           : (sub === "read" || sub === "delete") && Number.isInteger(n) && n > 0 ? { action: sub, n }
           : (sub === "hide" || sub === "show") && /^(all|--all|\*)$/i.test(name ?? "") ? { action: sub === "hide" ? "hide-all" : "show-all" }
           : (sub === "hide" || sub === "show") && name ? { action: sub, repo: name.replace(/^.*github\.com\/[^/]+\//, "").replace(/\/$/, "") }
-          : sub === "hidden" || sub === "list" ? { action: "list" } : null;
-        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hide all      hide every repo, including future ones", "admin show all      show everything again", "admin hidden        list hidden repos", "admin messages      messages from the contact form", "admin read <n>      read message n", "admin delete <n>    delete message n", "admin logout        forget the password");
+          : sub === "hidden" || sub === "list" ? { action: "list" }
+          : sub === "stats" || sub === "analytics" ? { action: "stats", days: Math.min(Math.max(Number(name) || 30, 1), 365) } : null;
+        if (!act) return out("admin hide <repo>   hide a repo from the site", "admin show <repo>   show it again", "admin hide all      hide every repo, including future ones", "admin show all      show everything again", "admin hidden        list hidden repos", "admin messages      messages from the contact form", "admin read <n>      read message n", "admin delete <n>    delete message n", "admin stats [days]  visits, CV downloads, top case studies (default 30 days)", "admin logout        forget the password");
         if (password.current) { void doAdmin(act, password.current); return []; }
         setTimeout(() => setAskPassword(act), 0);
         return out("Admin access needed.");
@@ -252,10 +269,31 @@ export default function Terminal(a: TerminalActions) {
     }
   };
 
+  const doStats = async (days: number, pw: string) => {
+    const { status, data } = await adminStats(pw, days);
+    if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
+    if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }
+    password.current = pw;
+    const t = data.totals;
+    const n = (k: string) => (t[k] ?? 0).toLocaleString("en");
+    const views = data.daily.reduce((a, b) => a + b, 0);
+    if (!views && !Object.keys(t).length) { print(...out(`No visits counted in the last ${data.days} days yet. Counting starts once this version is live.`)); return; }
+    print(ok(`Last ${data.days} days (${data.from} → ${data.to})`));
+    print({ kind: "out", text: <span className="term-stats"><b>views</b> {spark(data.daily)} {views.toLocaleString("en")}</span> });
+    print(...out(
+      `recruiter mode ${n("recruiter")} · CV downloads ${n("cv")} · job matches ${n("match")}`,
+      `questions asked ${n("ask")} · contacts saved ${n("vcard")} · call bookings ${n("book")}`,
+    ));
+    if (data.cases.length) print(...out("case studies: " + data.cases.map(([k, v]) => `${k} ${v}`).join(" · ")));
+    if (data.countries.length) print(...out("countries: " + data.countries.map(([k, v]) => `${flag(k)} ${k} ${v}`).join(" · ")));
+    if (data.referrers.length) print(...out("came from: " + data.referrers.map(([k, v]) => `${k} ${v}`).join(" · ")));
+  };
+
   const doAdmin = async (act: AdminAction, pw: string) => {
     setBusy(true);
     try {
       if (act.action === "messages" || act.action === "read" || act.action === "delete") { await doMessages(act, pw); return; }
+      if (act.action === "stats") { await doStats(act.days, pw); return; }
       const { status, data } = await admin(pw, act);
       if (status === 401 || status === 429) { password.current = null; print(err(data.error ?? "Not allowed.")); return; }
       if (status !== 200) { print(err(data.error ?? `Something went wrong (${status}).`)); return; }

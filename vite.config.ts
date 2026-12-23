@@ -1,7 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
+import { readFileSync, writeFileSync } from "node:fs";
 import { renderPages, rss, sitemap } from "./build/prerender";
+import { buildKnowledge } from "./src/lib/knowledge";
 
 /** Emits /work/<slug>/ and /notes/<slug>/ pages plus sitemap.xml, built from the final index.html. */
 function seoPages(): Plugin {
@@ -16,6 +18,12 @@ function seoPages(): Plugin {
       for (const p of renderPages(template)) this.emitFile({ type: "asset", fileName: p.fileName, source: p.html });
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
       this.emitFile({ type: "asset", fileName: "rss.xml", source: rss() });
+      // Facts for /api/ask, written next to the function so the server answers from the same data.
+      const file = "api/_lib/knowledge.json";
+      const next = JSON.stringify(buildKnowledge(), null, 1) + "\n";
+      let prev = "";
+      try { prev = readFileSync(file, "utf8"); } catch { /* first build */ }
+      if (prev !== next) writeFileSync(file, next);
     },
   };
 }

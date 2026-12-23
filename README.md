@@ -87,3 +87,13 @@ One-time setup in Vercel:
 1. **Storage → Create Database → Upstash for Redis** (free plan is plenty), then connect it to this project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
 2. **Settings → Environment Variables → Add** `ADMIN_PASSWORD` (at least 12 characters, mark it Sensitive), for Production and Preview.
 3. Redeploy.
+
+## Recruiter tools, chat, stats and status
+
+- **Career content** (extra case studies, ecosystem, timeline, Recruiter Mode, job-match skills, architecture diagrams, credentials) lives in `src/career.ts`.
+- **Certificate "Verify" links**: fill `verifyUrl` for each entry in `credentials` (`src/career.ts`). Empty means no link.
+- **Job match** runs in the browser only. To teach it a skill, add an entry to `skills` (`have: false` shows it as a gap).
+- **Ask about me** (`/api/ask`) answers from `api/_lib/knowledge.json`, which the build regenerates from the site data. On Vercel it uses AI Gateway through the project's OIDC token; elsewhere set `AI_GATEWAY_API_KEY`. Optional: `AI_GATEWAY_MODEL` (default `anthropic/claude-haiku-5.5`) and `ASK_DAILY_LIMIT` (default 300 questions a day). Limits need the Upstash store; without AI, answers come from the same facts locally.
+- **Visitor stats**: anonymous daily counters in the Upstash store (no cookies, no IPs). In the terminal: `admin stats` or `admin stats 90`.
+- **Live status** (`/api/status`) checks zebracode.app and swiftmarket.app, cached for 5 minutes. Edit `TARGETS` there and `LIVE_SLUGS` in `src/components/LiveStatus.tsx`.
+- **Contact card**: `public/gilbert-muhire.vcf`. After editing it, run `node scripts/contact_qr.cjs` to redraw `public/contact-qr.svg`.
